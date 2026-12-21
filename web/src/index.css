@@ -1,73 +1,81 @@
 /*
  * @author Tyler Gaines (themes & accessibility)
- * @description Global styles matching the ProjectForge Design System from the HTML mockups. Dark is the
- *   reference theme (Midnight background, navy cards, periwinkle buttons, purple accents, gold wordmark);
- *   light is its daylight counterpart. The color-blindness palettes (protanopia, deuteranopia, tritanopia,
- *   high contrast) override the status colors. Only standard CSS (custom properties, Flexbox, Grid) is used
- *   so every screen renders the same in Chrome, Edge, Firefox and Safari.
+ * @description Global styles for the Obsidian look: black dominates, type is oversized Archivo Expanded, labels
+ *   are JetBrains Mono file paths, corners are square and lines are hairlines. Violet is light and chart fill,
+ *   never small text; pink is the signal (focus, active, live). Dark is the reference theme; light is its
+ *   daylight counterpart (black ink on bone). The color-blindness palettes (protanopia, deuteranopia,
+ *   tritanopia, high contrast) override the status colors. Only standard CSS (custom properties, Flexbox, Grid)
+ *   is used so every screen renders the same in Chrome, Edge, Firefox and Safari.
  * @traces SE-FR-14, SE-FR-15, SE-NFR-05
  */
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ---------- Light theme ---------- */
+/* ---------- Light theme: black ink on bone ---------- */
 :root {
-  --c-canvas: 244 246 252;
-  --c-surface: 255 255 255;
-  --c-surface-2: 236 239 248;
-  --c-field: 248 249 253;
-  --c-line: 221 226 240;
-  --c-line-strong: 197 204 225;
-  --c-ink: 17 22 45;
-  --c-body: 63 72 104;
-  --c-muted: 104 113 145;
-  --c-nav: 84 94 128;
-  --c-brand: 79 99 230;
-  --c-brand-ink: 255 255 255;
-  --c-accent: 124 92 224;
-  --c-accent-tint: 91 63 196;
-  --c-accent-deep: 236 231 253;
-  --c-gold: 176 112 14;
-  --c-ok: 13 148 103;
-  --c-warn: 176 112 14;
-  --c-danger: 214 51 132;
-  --c-info: 30 120 190;
+  --c-canvas: 237 237 237;     /* Bone #EDEDED */
+  --c-surface: 247 247 247;
+  --c-surface-2: 228 228 230;
+  --c-field: 250 250 250;
+  --c-line: 204 204 208;
+  --c-line-strong: 118 118 124;/* 3:1 on canvas, so a field is findable by its border */
+  --c-ink: 5 5 5;
+  --c-body: 58 58 63;
+  --c-muted: 88 88 94;
+  --c-nav: 70 70 76;
+  --c-brand: 5 5 5;
+  --c-brand-ink: 237 237 237;
+  --c-accent: 190 0 95;        /* Signal, darkened to pass as text */
+  --c-accent-tint: 84 0 156;
+  --c-accent-deep: 226 210 246;
+  --c-volt: 118 0 217;
+  --c-ok: 0 104 66;
+  --c-warn: 128 78 0;
+  --c-danger: 186 18 38;
+  --c-info: 20 80 186;
+  --grain: 0.05;
   color-scheme: light;
 }
 
-/* ---------- Dark theme: the mockups' design system ---------- */
+/* ---------- Dark theme: the reference ---------- */
 .dark {
-  --c-canvas: 15 20 36;        /* Midnight #0F1424 */
-  --c-surface: 28 35 64;       /* Card #1C2340 */
-  --c-surface-2: 21 27 48;     /* Sidebar / alt #151B30 */
-  --c-field: 15 20 36;         /* Inputs #0F1424 */
-  --c-line: 42 51 88;          /* Border #2A3358 */
-  --c-line-strong: 58 69 112;  /* Secondary border #3A4570 */
-  --c-ink: 241 244 255;        /* Ink #F1F4FF */
-  --c-body: 180 189 217;       /* Body #B4BDD9 */
-  --c-muted: 135 145 179;      /* Muted #8791B3 */
-  --c-nav: 154 165 200;        /* Nav #9AA5C8 */
-  --c-brand: 143 168 255;      /* Primary button #8FA8FF */
-  --c-brand-ink: 15 20 36;
-  --c-accent: 167 139 250;     /* Purple #A78BFA */
-  --c-accent-tint: 196 181 253;/* Tint #C4B5FD */
-  --c-accent-deep: 42 35 82;   /* Deep #2A2352 */
-  --c-gold: 245 185 66;        /* Brand gold #F5B942 */
-  --c-ok: 52 211 153;          /* Success #34D399 */
-  --c-warn: 245 185 66;        /* Warning #F5B942 */
-  --c-danger: 244 114 182;     /* Pink #F472B6 */
-  --c-info: 125 196 245;       /* Info #7DC4F5 */
+  --c-canvas: 5 5 5;           /* Obsidian #050505 */
+  --c-surface: 12 12 14;       /* Carbon #0C0C0E */
+  --c-surface-2: 20 20 23;
+  --c-field: 5 5 5;
+  --c-line: 38 38 41;          /* 12% bone */
+  --c-line-strong: 96 96 102;  /* 3:1 on canvas */
+  --c-ink: 237 237 237;        /* Bone #EDEDED */
+  --c-body: 190 190 195;
+  --c-muted: 150 150 156;
+  --c-nav: 166 166 166;        /* Chrome #A6A6A6 */
+  --c-brand: 237 237 237;
+  --c-brand-ink: 5 5 5;
+  --c-accent: 255 0 128;       /* Signal #FF0080 */
+  --c-accent-tint: 208 168 255;
+  --c-accent-deep: 36 0 70;    /* Abyss #240046 */
+  --c-volt: 139 0 255;         /* Volt #8B00FF: light and chart fill, never small text */
+  --c-ok: 61 220 151;
+  --c-warn: 255 184 0;
+  --c-danger: 255 92 108;
+  --c-info: 124 176 255;
+  --grain: 0.055;
   color-scheme: dark;
 }
 
-/* Red-green safe (Okabe-Ito): success = blue, danger = vermillion, warning = yellow-orange. */
+/* Red-green safe (Okabe-Ito hues, darkened on the light theme to pass as text): success = blue,
+   danger = vermillion, warning = yellow-orange. */
 [data-cb='protanopia'],
 [data-cb='deuteranopia'] {
-  --c-ok: 0 114 178;
-  --c-warn: 200 130 0;
-  --c-danger: 213 94 0;
-  --c-info: 60 150 210;
+  --c-ok: 0 84 150;
+  --c-warn: 122 80 0;
+  --c-danger: 170 64 0;
+  --c-info: 64 92 124;
 }
 .dark[data-cb='protanopia'],
 .dark[data-cb='deuteranopia'] {
@@ -79,9 +87,9 @@
 
 /* Blue-yellow safe: success = teal, warning = magenta, danger = crimson. */
 [data-cb='tritanopia'] {
-  --c-ok: 0 150 136;
-  --c-warn: 204 51 153;
-  --c-danger: 200 0 40;
+  --c-ok: 0 102 92;
+  --c-warn: 160 24 116;
+  --c-danger: 180 0 36;
   --c-info: 60 90 150;
 }
 .dark[data-cb='tritanopia'] {
@@ -92,20 +100,24 @@
 }
 
 [data-cb='high_contrast'] {
-  --c-line: 120 128 150;
-  --c-line-strong: 90 96 110;
-  --c-muted: 50 55 66;
-  --c-body: 20 24 34;
+  --c-canvas: 255 255 255;
+  --c-surface: 255 255 255;
+  --c-line: 118 118 124;
+  --c-line-strong: 70 70 76;
+  --c-muted: 45 45 50;
+  --c-body: 20 20 24;
   --c-ink: 0 0 0;
+  --grain: 0;
 }
 .dark[data-cb='high_contrast'] {
-  --c-line: 120 132 170;
-  --c-line-strong: 170 176 200;
-  --c-muted: 215 220 235;
-  --c-body: 235 238 248;
+  --c-line: 128 128 134;
+  --c-line-strong: 176 176 182;
+  --c-muted: 218 218 222;
+  --c-body: 236 236 240;
   --c-ink: 255 255 255;
-  --c-surface: 10 12 24;
+  --c-surface: 0 0 0;
   --c-canvas: 0 0 0;
+  --grain: 0;
 }
 [data-cb='high_contrast'] :focus-visible {
   outline: 3px solid rgb(var(--c-brand));
@@ -114,7 +126,7 @@
 
 @layer base {
   html {
-    font-family: Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-family: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
@@ -127,11 +139,15 @@
   h4 {
     @apply text-ink;
   }
-  /* Keyboard focus: every interactive element gets a 2px outline in the theme's primary colour (visible
-     on the dark, light and colour-blind palettes; the high-contrast palette thickens it to 3px above).
-     Form fields show the same colour as a border plus ring, see .input. */
+  ::selection {
+    background: rgb(var(--c-accent));
+    color: rgb(var(--c-brand-ink));
+  }
+  /* Keyboard focus: every interactive element gets a 2px outline in the signal colour (visible on the dark,
+     light and colour-blind palettes; the high-contrast palette thickens it to 3px above). Form fields show
+     the same colour as a border plus ring, see .input. */
   :focus-visible {
-    outline: 2px solid rgb(var(--c-brand) / 0.9);
+    outline: 2px solid rgb(var(--c-accent));
     outline-offset: 2px;
   }
   input,
@@ -146,59 +162,230 @@
 }
 
 @layer components {
-  /* .card from the mockups: #1C2340, 1px #2A3358 border, 16px radius */
+  /* ---------- Type ---------- */
+  .display {
+    @apply font-black uppercase text-ink;
+    font-stretch: 125%;
+    letter-spacing: -0.035em;
+    line-height: 0.92;
+    overflow-wrap: break-word;
+  }
+  .wide {
+    @apply font-extrabold uppercase text-ink;
+    font-stretch: 125%;
+    letter-spacing: -0.015em;
+  }
+  /* Figures: the wide cut, without forcing case (units such as "12h 30m" stay readable). */
+  .stat {
+    @apply font-black tabular-nums text-ink;
+    font-stretch: 125%;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .mono-label {
+    @apply font-mono text-xs uppercase leading-normal tracking-[0.12em];
+  }
+  .editorial {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  /* Large display type on black only: the mid-tones are too dark for small text or a light page. */
+  .chrome-text {
+    background-image: linear-gradient(178deg, #fff 0%, #d9d9d9 22%, #8e8e8e 46%, #4a4a4e 50%, #b8b8b8 58%, #fff 78%, #9a9a9a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    /* Tight tracking makes the box narrower than the last glyph; widen it. */
+    padding-right: 0.06em;
+    margin-right: -0.06em;
+  }
+
+  /* ---------- Surfaces ---------- */
   .card {
-    @apply rounded-card border border-line bg-surface;
+    @apply min-w-0 border border-line bg-surface;
   }
   .card-title {
-    @apply text-base font-bold leading-6 text-ink;
+    @apply wide text-[15px] leading-6;
   }
   .card-meta {
-    @apply text-[13px] leading-5 text-muted;
+    @apply mono-label text-muted;
   }
   .page-title {
-    @apply text-[32px] font-extrabold leading-10 tracking-[-0.02em] text-ink;
+    @apply display text-[clamp(1.875rem,5vw,4.25rem)];
   }
   .page-sub {
-    @apply mt-1 text-[15px] leading-[22px] text-body;
-  }
-  .input {
-    @apply w-full rounded-btn border border-line-strong bg-field px-3.5 py-2.5 text-[15px] leading-[22px] text-ink placeholder:text-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/45 disabled:cursor-not-allowed disabled:opacity-60;
-  }
-  .label {
-    @apply mb-2 block text-[13px] font-semibold leading-[18px] text-ink;
+    @apply mono-label text-body;
   }
   .eyebrow {
-    @apply text-xs font-bold uppercase tracking-[0.08em] text-muted;
+    @apply mono-label text-muted;
   }
-  /* .btn from the mockups: 44px tall, 10px radius, 15px semibold */
+
+  /* ---------- Forms ---------- */
+  .input {
+    @apply w-full border border-line-strong bg-field px-3.5 py-2.5 text-[15px] leading-[22px] text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .label {
+    @apply mono-label mb-2 block text-body;
+  }
+
+  /* ---------- Buttons: bracketed mono labels that invert on hover ---------- */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-btn border border-transparent px-5 py-2.5 text-[15px] font-semibold leading-[22px] transition disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 border border-transparent px-4 py-2.5 font-mono text-xs font-medium uppercase leading-5 tracking-[0.1em] transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-brand text-brand-ink hover:brightness-105;
+    @apply btn border-brand bg-brand text-brand-ink enabled:hover:border-accent enabled:hover:bg-accent;
+  }
+  a.btn-primary:hover {
+    @apply border-accent bg-accent;
   }
   .btn-secondary {
-    @apply btn border-line-strong bg-surface text-ink hover:bg-surface-2;
+    @apply btn border-line-strong text-ink enabled:hover:border-brand enabled:hover:bg-brand enabled:hover:text-brand-ink;
+  }
+  a.btn-secondary:hover {
+    @apply border-brand bg-brand text-brand-ink;
   }
   .btn-ghost {
     @apply btn text-nav hover:bg-surface-2 hover:text-ink;
   }
   .btn-danger {
-    @apply btn border-line-strong bg-surface text-danger hover:bg-danger/10;
+    @apply btn border-danger/60 text-danger enabled:hover:border-danger enabled:hover:bg-danger enabled:hover:text-canvas;
   }
-  /* Declared after the variants so its size wins (mockup .btn-sm: 36px tall, 14px text). */
+  .btn-primary::before,
+  .btn-secondary::before,
+  .btn-danger::before {
+    content: '[';
+    content: '[' / ''; /* silent for screen readers */
+    opacity: 0.55;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .btn-primary::after,
+  .btn-secondary::after,
+  .btn-danger::after {
+    content: ']';
+    content: ']' / '';
+    opacity: 0.55;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  [class*='btn-']:not(:disabled):hover::before {
+    transform: translateX(-0.25em);
+  }
+  [class*='btn-']:not(:disabled):hover::after {
+    transform: translateX(0.25em);
+  }
+  /* Declared after the variants so its size wins. Compact buttons sit in dense rows, so they drop the brackets. */
   .btn-sm {
-    @apply px-3.5 py-1.5 text-sm;
+    @apply px-3 py-1.5 text-[11px] leading-4;
   }
+  .btn-sm::before,
+  .btn-sm::after {
+    content: none;
+  }
+
+  /* ---------- Data ---------- */
   .table-head {
-    @apply border-b border-line-strong px-3 py-3 text-left text-xs font-bold uppercase tracking-[0.06em] text-muted;
+    @apply border-b border-line-strong px-3 py-3 text-left font-mono text-[11px] font-normal uppercase tracking-[0.12em] text-muted;
+  }
+  /* Sort buttons and controls inside a label row keep the label's case. */
+  .table-head button {
+    text-transform: inherit;
+    letter-spacing: inherit;
   }
   .table-cell {
     @apply px-3 py-3.5 text-[15px] text-body;
   }
   .pill {
-    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold leading-4;
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap border px-2 py-0.5 font-mono text-[11px] uppercase leading-4 tracking-[0.06em];
+  }
+
+  /* ---------- Atmosphere ---------- */
+  .fx-grain {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: var(--grain);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* The still picture behind the smoke canvas: what shows without WebGL or with reduced motion. */
+  .bloom {
+    background:
+      radial-gradient(42% 58% at 76% 24%, rgb(139 0 255 / 0.5), transparent 72%),
+      radial-gradient(60% 70% at 52% 42%, rgb(36 0 70 / 0.95), transparent 78%),
+      radial-gradient(26% 34% at 96% 62%, rgb(255 0 128 / 0.16), transparent 72%),
+      #050505;
+  }
+
+  /* ---------- Glitch: pink and violet slices, on hover, focus or one burst ---------- */
+  .glitch {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+  }
+  .glitch::before,
+  .glitch::after {
+    content: attr(data-text);
+    content: attr(data-text) / '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .glitch::before {
+    color: rgb(var(--c-accent));
+  }
+  .glitch::after {
+    color: rgb(var(--c-volt));
+  }
+  .group:hover .glitch::before,
+  .group:focus-visible .glitch::before,
+  .glitch[data-burst='true']::before {
+    opacity: 0.9;
+    animation: slice-a 0.6s steps(2) 1 both;
+  }
+  .group:hover .glitch::after,
+  .group:focus-visible .glitch::after,
+  .glitch[data-burst='true']::after {
+    opacity: 0.9;
+    animation: slice-b 0.6s steps(2) 1 both;
+  }
+  .pulse-dot {
+    animation: pulse-dot 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes slice-a {
+  0% { clip-path: inset(12% 0 70% 0); transform: translate(-0.06em, 0); }
+  20% { clip-path: inset(62% 0 14% 0); transform: translate(0.05em, 0); }
+  40% { clip-path: inset(30% 0 48% 0); transform: translate(-0.08em, 0); }
+  60% { clip-path: inset(80% 0 4% 0); transform: translate(0.03em, 0); }
+  80% { clip-path: inset(44% 0 40% 0); transform: translate(-0.02em, 0); }
+  100% { clip-path: inset(100% 0 0 0); transform: none; }
+}
+@keyframes slice-b {
+  0% { clip-path: inset(70% 0 10% 0); transform: translate(0.06em, 0); }
+  20% { clip-path: inset(8% 0 76% 0); transform: translate(-0.05em, 0); }
+  40% { clip-path: inset(52% 0 30% 0); transform: translate(0.07em, 0); }
+  60% { clip-path: inset(20% 0 66% 0); transform: translate(-0.03em, 0); }
+  80% { clip-path: inset(36% 0 52% 0); transform: translate(0.02em, 0); }
+  100% { clip-path: inset(100% 0 0 0); transform: none; }
+}
+@keyframes pulse-dot {
+  50% { opacity: 0.25; }
+}
+@keyframes scan {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }
 
@@ -219,11 +406,11 @@
   @apply font-bold text-ink;
 }
 .markdown code {
-  @apply rounded bg-surface-2 px-1 py-0.5 font-mono text-[0.85em] text-ink;
+  @apply bg-surface-2 px-1 py-0.5 font-mono text-[0.85em] text-ink;
 }
 .markdown pre {
-  @apply my-2 overflow-x-auto rounded-lg bg-surface-2 p-3 font-mono text-xs;
+  @apply my-2 overflow-x-auto bg-surface-2 p-3 font-mono text-xs;
 }
 .markdown blockquote {
-  @apply my-1 border-l-4 border-line-strong pl-3 text-muted;
+  @apply my-1 border-l border-line-strong pl-3 text-muted;
 }

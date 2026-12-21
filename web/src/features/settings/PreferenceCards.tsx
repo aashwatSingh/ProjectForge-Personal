@@ -96,7 +96,7 @@ export function ConnectedAccountsCard() {
             <PrefRow key={provider} label={label} hint={account.connected && account.connected_at ? `${hint} · since ${formatDate(account.connected_at)}` : hint}>
               {account.connected ? (
                 <div className="flex shrink-0 items-center gap-2">
-                  <span className="btn-sm inline-flex items-center gap-1.5 rounded-btn border border-ok/40 bg-ok/15 font-semibold text-ok" data-testid={`conn-${provider}`}>
+                  <span className="btn-sm inline-flex items-center gap-1.5 border border-ok/40 bg-ok/15 font-semibold text-ok" data-testid={`conn-${provider}`}>
                     <Icon name="check" className="h-3.5 w-3.5" /> Connected
                   </span>
                   <button type="button" className="btn-secondary btn-sm" disabled={busy} aria-label={`Disconnect ${label}`} onClick={() => void patch(provider, { connected_accounts: { [provider]: false } })}>

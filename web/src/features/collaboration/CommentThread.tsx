@@ -62,7 +62,7 @@ export function CommentThread({ taskId, members }: { taskId: string; members: Me
           {comments.map((c) => (
             <li key={c.id} className="flex gap-3">
               <Avatar name={c.author?.display_name ?? 'Former member'} url={c.author?.avatar_url} />
-              <div className="min-w-0 flex-1 rounded-xl border border-line bg-surface-2/50 px-4 py-3">
+              <div className="min-w-0 flex-1 border border-line bg-surface-2/50 px-4 py-3">
                 <div className="mb-1 flex items-center justify-between gap-2 text-xs">
                   <span><span className="font-semibold text-ink">{c.author?.display_name ?? 'Former member'}</span> <span className="text-muted">@{c.author?.username ?? 'unknown'} · {relativeTime(c.created_at)}</span></span>
                   {c.can_delete ? (

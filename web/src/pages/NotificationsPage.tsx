@@ -1,7 +1,7 @@
 /**
  * @author Aashwat Singh - matches notifications.html
  * @description Every notification for the signed-in user - @mentions, assignments, invitations, role and member
- *   changes, and deadline / soft-deadline reminders - newest first in one card: purple dot when unread, the
+ *   changes, and deadline / soft-deadline reminders - newest first in one card: pink square when unread, the
  *   message, a type pill, and the time. All / Unread filter, mark-as-read on open or with the per-row button,
  *   and "Mark all read". New notifications arrive live over the WebSocket (and pop up as a toast). "Run
  *   deadline reminders" starts the server's reminder job on demand so it can be shown without waiting.
@@ -17,7 +17,7 @@ import { formatDateTime, relativeTime } from '../shared/format';
 import { Alert, Badge, EmptyState, Icon, PageHeader, Segmented, Spinner, type Tone } from '../shared/ui';
 import { toApiError } from '../shared/useSave';
 
-/** Pill labels and tones from the mockup: Assignment (purple), Mention (blue), Deadline (gold), Update. */
+/** Tag labels and tones: Assignment (violet), Mention (blue), Deadline (amber), Update. */
 const KIND: Record<string, { tone: Tone; label: string }> = {
   mention: { tone: 'info', label: 'Mention' },
   assignment: { tone: 'accent', label: 'Assignment' },
@@ -125,7 +125,7 @@ export function NotificationsPage() {
               const meta = KIND[n.kind] ?? KIND.system;
               return (
                 <li key={n.id} className="flex min-h-[88px] items-center gap-4 border-b border-line py-3 last:border-b-0">
-                  <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${n.is_read ? 'border-2 border-line-strong' : 'bg-accent'}`} aria-label={n.is_read ? 'Read' : 'Unread'} />
+                  <span className={`h-2.5 w-2.5 shrink-0 ${n.is_read ? 'border-2 border-line-strong' : 'bg-accent'}`} aria-label={n.is_read ? 'Read' : 'Unread'} />
                   <button type="button" onClick={() => void open(n)} className="min-w-0 flex-1 text-left">
                     <span className={`block text-[15px] leading-[22px] ${n.is_read ? 'text-body' : 'font-semibold text-ink'}`}>{n.message}</span>
                     <span className="mt-1.5 block"><Badge tone={meta.tone}>{meta.label}</Badge></span>

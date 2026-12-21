@@ -149,7 +149,7 @@ export function ExportModal({ open, onClose, projectId, projectName, role, initi
                   ['outlook', 'Outlook', 'Requires your permission'],
                 ] as [CalTarget, string, string][]).map(([value, label, hint]) => (
                   <button key={value} type="button" onClick={() => setTarget(value)} aria-pressed={target === value}
-                    className={`rounded-lg border p-3 text-left ${target === value ? 'border-brand bg-brand/5' : 'border-line hover:bg-surface-2'}`}>
+                    className={`border p-3 text-left ${target === value ? 'border-brand bg-brand/5' : 'border-line hover:bg-surface-2'}`}>
                     <span className="block text-sm font-semibold">{label}</span>
                     <span className="block text-xs text-muted">{hint}</span>
                   </button>
@@ -157,7 +157,7 @@ export function ExportModal({ open, onClose, projectId, projectName, role, initi
               </div>
             </fieldset>
             {consentOpen ? (
-              <div className="rounded-xl border border-brand/40 bg-brand/5 p-4" role="alertdialog" aria-label="Calendar permission">
+              <div className="border border-brand/40 bg-brand/5 p-4" role="alertdialog" aria-label="Calendar permission">
                 <p className="flex items-center gap-2 font-semibold"><Icon name="shield" /> Allow ProjectForge to add events to {providerName}?</p>
                 <p className="mt-1 text-sm text-muted">Only the deadlines selected above are shared. Declining cancels the export and nothing leaves ProjectForge.</p>
                 <div className="mt-3 flex gap-2">
@@ -171,7 +171,7 @@ export function ExportModal({ open, onClose, projectId, projectName, role, initi
               </button>
             )}
             {links.length > 0 ? (
-              <ul className="divide-y divide-line rounded-lg border border-line">
+              <ul className="divide-y divide-line border border-line">
                 {links.map((l) => (
                   <li key={l.url} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
                     <span className="min-w-0">
@@ -193,7 +193,7 @@ export function ExportModal({ open, onClose, projectId, projectName, role, initi
               {SECTIONS.map((s) => {
                 const locked = s.financial && !manager;
                 return (
-                  <label key={s.value} className={`flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm ${locked ? 'opacity-60' : ''}`}>
+                  <label key={s.value} className={`flex items-center gap-2 border border-line px-3 py-2 text-sm ${locked ? 'opacity-60' : ''}`}>
                     <input type="checkbox" disabled={locked} checked={!locked && sections.includes(s.value)} onChange={() => toggleSection(s.value)} />
                     {s.label}
                     {locked ? <span className="ml-auto flex items-center gap-1 text-xs text-muted"><Icon name="lock" className="h-3 w-3" /> Managers only</span> : null}
@@ -213,7 +213,7 @@ export function ExportModal({ open, onClose, projectId, projectName, role, initi
             {sheets ? (
               <div className="space-y-2">
                 {sheets.sheets.map((s) => (
-                  <details key={s.title} className="rounded-lg border border-line">
+                  <details key={s.title} className="border border-line">
                     <summary className="cursor-pointer px-3 py-2 text-sm font-semibold">{s.title} · {s.values.length - 1} rows</summary>
                     <pre className="max-h-48 overflow-auto bg-surface-2 p-3 text-xs">{s.values.slice(0, 20).map((r) => r.join('\t')).join('\n')}</pre>
                   </details>

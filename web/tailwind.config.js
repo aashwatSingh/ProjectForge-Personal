@@ -1,9 +1,9 @@
 /*
  * @author Tyler Gaines (themes & accessibility)
- * @description Tailwind design tokens taken from the ProjectForge Design System in the 15 HTML mockups
- *   (Midnight #0F1424, card #1C2340, periwinkle #8FA8FF, purple #A78BFA, gold #F5B942, Inter). Every semantic
- *   color reads a CSS variable, so light / dark theme and the color-blindness palettes swap the whole app at
- *   once, using only standard CSS custom properties that Chrome, Edge, Firefox and Safari all support.
+ * @description Tailwind design tokens for the Obsidian look (black, bone, volt violet, signal pink; Archivo and
+ *   JetBrains Mono; square corners). Every semantic color reads a CSS variable, so light / dark theme and the
+ *   color-blindness palettes swap the whole app at once, using only standard CSS custom properties that Chrome,
+ *   Edge, Firefox and Safari all support.
  * @traces SE-FR-14, SE-FR-15, SE-NFR-05
  */
 const v = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
@@ -30,22 +30,18 @@ export default {
         accent: v('accent'),
         'accent-tint': v('accent-tint'),
         'accent-deep': v('accent-deep'),
-        gold: v('gold'),
+        volt: v('volt'),
         ok: v('ok'),
         warn: v('warn'),
         danger: v('danger'),
         info: v('info'),
       },
       fontFamily: {
-        sans: ['Inter', '"Segoe UI"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
-      },
-      borderRadius: {
-        btn: '10px',
-        card: '16px',
+        sans: ['"Archivo Variable"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        mono: ['"JetBrains Mono Variable"', 'Menlo', 'Consolas', 'monospace'],
       },
       boxShadow: {
-        card: '0 1px 2px rgb(0 0 0 / 0.12)',
-        pop: '0 24px 48px rgb(0 0 0 / 0.35)',
+        pop: '0 24px 64px rgb(0 0 0 / 0.55)',
       },
       keyframes: {
         shake: { '0%,100%': { transform: 'translateX(0)' }, '25%': { transform: 'translateX(-6px)' }, '75%': { transform: 'translateX(6px)' } },

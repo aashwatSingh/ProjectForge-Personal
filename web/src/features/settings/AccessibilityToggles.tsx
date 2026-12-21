@@ -23,7 +23,7 @@ export function ThemeToggle({ value, onChange }: { value: Theme; onChange: (t: T
         <Icon name={value === 'dark' ? 'moon' : 'sun'} className="h-5 w-5 text-accent" />
         <div>
           <p className="text-[15px] font-semibold leading-[22px] text-ink">Dark theme</p>
-          <p className="text-[13px] leading-[18px] text-muted">{value === 'dark' ? 'Midnight navy (default)' : 'Light theme is on'}</p>
+          <p className="text-[13px] leading-[18px] text-muted">{value === 'dark' ? 'Black (default)' : 'Light theme is on'}</p>
         </div>
       </div>
       <Toggle checked={value === 'dark'} onChange={(on) => onChange(on ? 'dark' : 'light')} label="Dark theme" />
@@ -45,7 +45,7 @@ export function ColorBlindPicker({ value, onChange }: { value: ColorBlindMode; o
             onClick={() => onChange(o.value)}
             className="flex min-h-14 w-full items-center gap-3 border-b border-line py-2 text-left last:border-b-0"
           >
-            <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-[1.5px] ${on ? 'border-accent bg-accent text-canvas' : 'border-line-strong'}`}>
+            <span className={`flex h-5 w-5 shrink-0 items-center justify-center border-[1.5px] ${on ? 'border-accent bg-accent text-canvas' : 'border-line-strong'}`}>
               {on ? <Icon name="check" className="h-3.5 w-3.5" /> : null}
             </span>
             <span>

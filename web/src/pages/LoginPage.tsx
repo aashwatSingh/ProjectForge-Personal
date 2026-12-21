@@ -93,7 +93,7 @@ export function LoginPage() {
   };
 
   const demoPanel = demoMode ? (
-    <div className="rounded-card border border-dashed border-warn/50 bg-surface-2 p-4 text-sm">
+    <div className="border border-dashed border-warn/50 bg-surface-2 p-4 text-sm">
       <p className="font-semibold text-ink">Demo accounts</p>
       <p className="mt-1 text-body">Password for all: <span className="font-mono text-ink">ProjectForge!1</span> · every log-in asks for a 2FA code: use <span className="font-mono text-ink">123456</span></p>
       {!pendingMfa ? (

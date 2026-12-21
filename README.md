@@ -85,7 +85,7 @@ If Postgres is unreachable and `DB_FALLBACK_TO_SQLITE=true`, the backend logs a 
 ```bash
 cd backend && python -m pytest                     # 46 passed on SQLite; the 10 RLS tests are skipped without a PostgreSQL URL
 TEST_DATABASE_URL=postgresql://user@host/db SUPABASE_TEST_DB_URL=postgresql://user@host/postgres python -m pytest   # 56 passed on PostgreSQL 16, none skipped
-cd web && npm test                                 # 55 Vitest unit tests
+cd web && npm test                                 # 58 Vitest unit tests
 cd web && npm run build                            # type-check + production build
 ```
 
@@ -172,15 +172,24 @@ Profile & settings has the mockup's **Notification preferences** and **Connectio
 ## Deviations from the requested file tree
 
 - `backend/app/core/realtime.py` holds the WebSocket hub. Routers need to broadcast, and importing from `main.py` would be circular. `main.py` mounts the `/ws` endpoint.
-- Extra shared modules: `web/src/shared/ui.tsx` (UI kit), `shared/format.ts`, `shared/useSave.ts` (Retry/Cancel state), feature sub-components, Vitest `*.test.ts` files and `backend/pytest.ini`.
+- Extra shared modules: `web/src/shared/ui.tsx` (UI kit), `shared/sections.ts` (sidebar order and page labels), `shared/smoke.ts` and `SmokeBackdrop.tsx` (background), `shared/format.ts`, `shared/useSave.ts` (Retry/Cancel state), feature sub-components, Vitest `*.test.ts` files and `backend/pytest.ini`.
 
 ## Visual design
 
-Every screen follows the ProjectForge Design System in the 15 HTML mockups: Midnight `#0F1424` background, `#1C2340` cards with 16 px corners, periwinkle `#8FA8FF` primary buttons, purple `#A78BFA` accents, the gold wordmark `#F5B942`, Inter, and the gold-hammer logo (`web/public/logo.png`). The tokens live in `web/tailwind.config.js` and `web/src/index.css`. Dark is the default theme; light is its daylight counterpart (SE-FR-14).
+The look is **Obsidian**, a black, bone and violet design system. The 15 HTML mockups still decide what is on each screen and where; this decides how it looks.
+
+- **Color:** obsidian `#050505`, carbon `#0C0C0E` cards, bone `#EDEDED` text and primary buttons, volt violet `#8B00FF` for light and chart fills (never small text), signal pink `#FF0080` only for what is focused, active or live. Status colors are green, amber, red and blue, always next to an icon or a word.
+- **Type:** Archivo Expanded Black for titles and figures, JetBrains Mono for labels, tags, tables and buttons, Instrument Serif Italic for one line of prose. All three are bundled with the build (`@fontsource`), so the CSP needs no font host.
+- **Shape:** square corners, 1px lines, no shadows except on floating panels. Buttons are bracketed mono labels that invert on hover.
+- **Labels:** every signed-in page starts with its place in the sidebar, `03 // /TASKS` (`web/src/shared/sections.ts`).
+- **Motion:** the landing and sign-in screens have a WebGL smoke background (`web/src/shared/smoke.ts`, no dependencies) that falls back to a still CSS picture without a GPU, with Save-Data or with reduced motion. Inside the app the only effect is one short glitch on the page title and on hover.
+- **Themes:** dark is the default; light is black ink on bone (SE-FR-14). Every token pair used for text passes 4.5:1 in both themes and all color-blindness palettes (SE-FR-15).
+
+The tokens live in `web/tailwind.config.js` and `web/src/index.css`.
 
 Intentional differences from the mockups:
 
-- **Landing:** the "AI assistant" feature card and copy are replaced by Time tracking, because no requirement defines an AI assistant.
+- **Landing:** the features are an index instead of a card grid, and the "AI assistant" feature card and copy are replaced by Time tracking, because no requirement defines an AI assistant.
 - **Tasks:** there are four columns (To Do, In Progress, Review, Done) because the task model has a Review status. On screens narrower than 1536 px the Task details panel slides in when a card is selected, so the columns keep the mockup's card width.
 - **Calendar:** there is no "+ Event" button or Day view; no requirement defines stored calendar events. "Connect Google", "Outlook" and "Export iCal" open the one-way export dialog.
 - **Profile:** the mockup's "Connections" card lists Google Calendar, Outlook and Google Sheets (the three one-way export targets). It drops the "Email reminders / digests" row, because the team README puts digests out of scope; deadline reminders are a notification switch instead. The page adds Appearance (theme and project mode), Color vision and Security (2FA) cards.

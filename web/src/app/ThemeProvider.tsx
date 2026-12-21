@@ -25,7 +25,7 @@ const CB_KEY = 'pf_cb_mode';
 function initialTheme(): Theme {
   const saved = localStorage.getItem(THEME_KEY);
   if (saved === 'light' || saved === 'dark') return saved;
-  return 'dark'; // the mockups' reference theme
+  return 'dark'; // the design's reference theme
 }
 
 export function applyAppearance(theme: Theme, mode: ColorBlindMode, root: HTMLElement = document.documentElement): void {

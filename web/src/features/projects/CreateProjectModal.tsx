@@ -98,7 +98,7 @@ export function CreateProjectModal({ open, defaultType, onClose, onCreated }: Pr
             <p>Remove them, or ask them to sign up first and then invite them from the People page once the project exists.</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {unknown.map((u) => (
-                <button key={u} type="button" onClick={() => removeUnknown(u)} className="inline-flex items-center gap-1 rounded-full border border-warn/40 bg-surface px-2 py-0.5 text-xs font-semibold">
+                <button key={u} type="button" onClick={() => removeUnknown(u)} className="inline-flex items-center gap-1 border border-warn/40 bg-surface px-2 py-0.5 text-xs font-semibold">
                   {u.includes('@') ? u : `@${u}`} <Icon name="x" className="h-3 w-3" />
                 </button>
               ))}
@@ -116,7 +116,7 @@ export function CreateProjectModal({ open, defaultType, onClose, onCreated }: Pr
             <div className="flex gap-1">
               {PROJECT_TYPES.map((t) => (
                 <button key={t.value} type="button" onClick={() => setProjectType(t.value)} aria-pressed={projectType === t.value}
-                  className={`flex-1 rounded-lg border px-2 py-2 text-xs font-semibold ${projectType === t.value ? 'border-brand bg-brand/10 text-brand' : 'border-line text-muted hover:bg-surface-2'}`}>
+                  className={`flex-1 border px-2 py-2 text-xs font-semibold ${projectType === t.value ? 'border-brand bg-brand/10 text-brand' : 'border-line text-muted hover:bg-surface-2'}`}>
                   {t.label}
                 </button>
               ))}

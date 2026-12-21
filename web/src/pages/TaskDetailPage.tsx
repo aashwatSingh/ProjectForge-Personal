@@ -23,7 +23,7 @@ import { timeController } from '../features/time-tracking/timeController';
 import { useRealtime } from '../services/realtimeClient';
 import type { Member, TaskDetail, TaskList, TaskStatus } from '../shared/types';
 import { formatDateTime, formatHours, todayIso } from '../shared/format';
-import { AccessDenied, Alert, Avatar, Badge, Card, Icon, PriorityBadge, RetryBanner, RoleBadge, Spinner, StatusBadge } from '../shared/ui';
+import { AccessDenied, Alert, Avatar, Badge, Card, Icon, PageHeader, PriorityBadge, RetryBanner, RoleBadge, Spinner, StatusBadge } from '../shared/ui';
 import { toApiError, useSave } from '../shared/useSave';
 
 function HoursCard({ task, onChanged }: { task: TaskDetail; onChanged: () => void }) {
@@ -43,7 +43,7 @@ function HoursCard({ task, onChanged }: { task: TaskDetail; onChanged: () => voi
         {message ? <Alert tone="ok" onClose={() => setMessage(null)}>{message}</Alert> : null}
         <dl className="grid grid-cols-3 gap-3 text-center">
           {[['Estimated', task.estimated_hours], ['Assigned', task.assigned_hours], ['Actual', task.actual_hours]].map(([k, v]) => (
-            <div key={k as string} className="rounded-lg bg-surface-2 p-3"><dt className="text-[10px] font-semibold uppercase text-muted">{k}</dt><dd className="text-lg font-bold">{formatHours(v as number | null)}</dd></div>
+            <div key={k as string} className="bg-surface-2 p-3"><dt className="mono-label text-[11px] tracking-[0.04em] text-muted">{k}</dt><dd className="stat mt-2 text-lg">{formatHours(v as number | null)}</dd></div>
           ))}
         </dl>
         {manager ? (
@@ -134,32 +134,33 @@ export function TaskDetailPage() {
   const overdue = isOverdue(task);
   return (
     <div>
-      <nav className="mb-2 text-sm text-muted">
-        <Link to={`/projects/${task.project_id}`} className="hover:text-ink">{task.project_name}</Link> <span aria-hidden>/</span>{' '}
-        <Link to={`/board?project=${task.project_id}`} className="hover:text-ink">Tasks</Link>
-      </nav>
-      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="eyebrow">Task details</p>
-          <h1 className="page-title mt-1">{task.title}</h1>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+      <PageHeader
+        title={task.title}
+        subtitle={
+          <span className="flex flex-wrap items-center gap-2">
+            <nav className="mr-1 text-muted" aria-label="Breadcrumb">
+              <Link to={`/projects/${task.project_id}`} className="hover:text-ink">{task.project_name}</Link> <span aria-hidden>/</span>{' '}
+              <Link to={`/board?project=${task.project_id}`} className="hover:text-ink">Tasks</Link>
+            </nav>
             <StatusBadge status={task.status} />
             <PriorityBadge priority={task.priority} />
             {list ? <Badge tone="neutral" icon="layout">{list.name}</Badge> : null}
-            {task.tags.map((t) => <span key={t} className="rounded-lg bg-line px-2.5 py-1 text-xs font-semibold text-body">{t}</span>)}
-            <span className="ml-1 text-xs text-muted">Your role</span><RoleBadge role={task.my_role} />
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {task.can_edit ? (
-            <select className="input w-auto" value={task.status} onChange={(e) => void setStatus(e.target.value as TaskStatus)} aria-label="Change status">
-              {BOARD_COLUMNS.map((c) => <option key={c.status} value={c.status}>{c.label}</option>)}
-            </select>
-          ) : null}
-          {task.can_edit ? <button type="button" className="btn-secondary" onClick={() => setEditing(true)}><Icon name="edit" /> Edit</button> : null}
-          {task.can_assign ? <button type="button" className="btn-danger" onClick={() => void remove()}><Icon name="trash" /></button> : null}
-        </div>
-      </div>
+            {task.tags.map((t) => <Badge key={t}>#{t}</Badge>)}
+            <span className="ml-1 text-muted">Your role</span><RoleBadge role={task.my_role} />
+          </span>
+        }
+        actions={
+          <>
+            {task.can_edit ? (
+              <select className="input w-auto" value={task.status} onChange={(e) => void setStatus(e.target.value as TaskStatus)} aria-label="Change status">
+                {BOARD_COLUMNS.map((c) => <option key={c.status} value={c.status}>{c.label}</option>)}
+              </select>
+            ) : null}
+            {task.can_edit ? <button type="button" className="btn-secondary" onClick={() => setEditing(true)}><Icon name="edit" /> Edit</button> : null}
+            {task.can_assign ? <button type="button" className="btn-danger" onClick={() => void remove()} aria-label="Delete task"><Icon name="trash" /></button> : null}
+          </>
+        }
+      />
       {actionError ? <div className="mb-4"><Alert onClose={() => setActionError(null)}>{actionError}</Alert></div> : null}
       {!task.can_edit ? <div className="mb-4"><Alert tone="info">You can view and comment on this task. Only its assignee or a manager can change it.</Alert></div> : null}
       <div className="grid gap-6 lg:grid-cols-3">

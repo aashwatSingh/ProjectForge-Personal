@@ -2,7 +2,7 @@
  * @author Jon Sorey
  * @description The four charts of charts.html, drawn as plain SVG / HTML so they render identically in every
  *   browser: the completion donut ("64% complete, 16 done, 9 left"), progress over time (weekly line with
- *   the latest point in gold), time spent per person, and estimated vs assigned vs actual hours per person,
+ *   the latest point in pink), time spent per person, and estimated vs assigned vs actual hours per person,
  *   plus the per-task efficiency table. Every chart has a text alternative, and series are told apart by
  *   label and position as well as color. Undefined metrics show "N/A".
  * @traces SE-FR-04, SE-FR-05, SE-NFR-01, SE-NFR-02, SE-NFR-05, UC-02, SE-FR-15
@@ -22,16 +22,16 @@ export function CompletionDonut({ report }: { report: PerformanceReport }) {
       <div className="relative h-[208px] w-[208px]">
         <svg viewBox="0 0 208 208" className="h-[208px] w-[208px]" role="img" aria-label={total ? `${progress_pct.toFixed(2)} percent complete: ${done} done, ${total - done} left` : 'No tasks yet'}>
           <circle cx="104" cy="104" r={r} fill="none" stroke="rgb(var(--c-line))" strokeWidth="20" />
-          <circle cx="104" cy="104" r={r} fill="none" stroke="rgb(var(--c-accent))" strokeWidth="20" strokeDasharray={c} strokeDashoffset={c * (1 - progress_pct / 100)} transform="rotate(-90 104 104)" />
+          <circle cx="104" cy="104" r={r} fill="none" stroke="rgb(var(--c-volt))" strokeWidth="20" strokeDasharray={c} strokeDashoffset={c * (1 - progress_pct / 100)} transform="rotate(-90 104 104)" />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-[44px] font-extrabold leading-[52px] tracking-[-0.02em] text-ink">{total ? `${Math.round(progress_pct)}%` : 'N/A'}</span>
-          <span className="text-[13px] text-muted">complete</span>
+          <span className="stat text-[40px]">{total ? `${Math.round(progress_pct)}%` : 'N/A'}</span>
+          <span className="mono-label mt-1.5 text-[11px] text-muted">complete</span>
         </div>
       </div>
       <div className="mt-4 flex items-center gap-6 text-sm text-body">
-        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-accent" /><b className="font-bold text-ink">{done}</b> done</span>
-        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-line" /><b className="font-bold text-ink">{total - done}</b> left</span>
+        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 bg-volt" /><b className="font-bold text-ink">{done}</b> done</span>
+        <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 bg-line" /><b className="font-bold text-ink">{total - done}</b> left</span>
       </div>
     </div>
   );
@@ -60,16 +60,16 @@ export function ProgressOverTime({ report }: { report: PerformanceReport }) {
           <text x={left - 8} y={y(g) + 4} fontSize="11" textAnchor="end" fill="rgb(var(--c-muted))">{g}%</text>
         </g>
       ))}
-      <path d={area} fill="rgb(var(--c-accent) / 0.18)" />
-      <path d={line} fill="none" stroke="rgb(var(--c-accent))" strokeWidth={2.5} strokeLinejoin="round" />
+      <path d={area} fill="rgb(var(--c-volt) / 0.28)" />
+      <path d={line} fill="none" stroke="rgb(var(--c-ink))" strokeWidth={2} strokeLinejoin="miter" />
       {points.map((p, i) => {
         const last = i === points.length - 1;
         return (
           <g key={p.week_start}>
-            <circle cx={x(i)} cy={y(p.completion_pct)} r={last ? 6 : 4.5} fill={last ? 'rgb(var(--c-gold))' : 'rgb(var(--c-surface))'} stroke={last ? 'rgb(var(--c-gold))' : 'rgb(var(--c-accent))'} strokeWidth={2} />
+            <circle cx={x(i)} cy={y(p.completion_pct)} r={last ? 6 : 4.5} fill={last ? 'rgb(var(--c-accent))' : 'rgb(var(--c-surface))'} stroke={last ? 'rgb(var(--c-accent))' : 'rgb(var(--c-ink))'} strokeWidth={2} />
             {i % step === 0 || last ? (
               <>
-                <text x={x(i)} y={y(p.completion_pct) - 12} fontSize="11" fontWeight="600" textAnchor="middle" fill={last ? 'rgb(var(--c-gold))' : 'rgb(var(--c-body))'}>{Math.round(p.completion_pct)}%</text>
+                <text x={x(i)} y={y(p.completion_pct) - 12} fontSize="11" fontWeight="600" textAnchor="middle" fill={last ? 'rgb(var(--c-accent))' : 'rgb(var(--c-body))'}>{Math.round(p.completion_pct)}%</text>
                 <text x={x(i)} y={height - 6} fontSize="11" textAnchor="middle" fill="rgb(var(--c-muted))">{formatDate(p.week_start + 'T12:00:00', { year: undefined })}</text>
               </>
             ) : null}
@@ -80,21 +80,19 @@ export function ProgressOverTime({ report }: { report: PerformanceReport }) {
   );
 }
 
-const DOTS = ['bg-accent', 'bg-brand', 'bg-ok', 'bg-warn', 'bg-info', 'bg-danger'];
-
 export function TimeSpent({ report }: { report: PerformanceReport }) {
   const rows = report.members.filter((m) => m.actual_hours > 0 || report.scope === 'self');
   if (rows.length === 0) return <EmptyState icon="clock" title="No hours logged in this range" />;
   const max = Math.max(1, ...rows.map((r) => r.actual_hours));
   return (
     <ul className="mt-7 flex flex-col gap-8">
-      {rows.map((r, i) => (
+      {rows.map((r) => (
         <li key={r.user_id}>
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-2 text-[15px] font-semibold text-ink"><span className={`h-2.5 w-2.5 rounded-full ${DOTS[i % DOTS.length]}`} />{r.display_name}</span>
+            <span className="text-[15px] font-semibold text-ink">{r.display_name}</span>
             <span className="text-[15px] font-bold text-ink">{hoursLabel(r.actual_hours)}</span>
           </div>
-          <div className="mt-2.5 h-3 rounded-full bg-line"><div className={`h-3 rounded-full ${i % 2 ? 'bg-brand' : 'bg-accent'}`} style={{ width: `${(r.actual_hours / max) * 100}%` }} /></div>
+          <div className="mt-2.5 h-3 bg-line"><div className="h-3 bg-volt" style={{ width: `${(r.actual_hours / max) * 100}%` }} /></div>
         </li>
       ))}
     </ul>
@@ -108,10 +106,10 @@ export function EstimatedVsActual({ report }: { report: PerformanceReport }) {
   const pct = (v: number) => `${(v / max) * 100}%`;
   return (
     <ul className="mt-5 flex flex-col gap-7">
-      {rows.map((r, i) => (
+      {rows.map((r) => (
         <li key={r.user_id} aria-label={`${r.display_name}: estimated ${r.estimated_hours} hours, assigned ${r.assigned_hours} hours, actual ${r.actual_hours} hours, efficiency ${formatEfficiency(r.efficiency_pct)}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-[15px] font-semibold text-ink"><span className={`h-2.5 w-2.5 rounded-full ${DOTS[i % DOTS.length]}`} />{r.display_name}</span>
+            <span className="text-[15px] font-semibold text-ink">{r.display_name}</span>
             <span className="flex items-center gap-4 text-sm text-muted">
               <span>Est <b className="font-bold text-ink">{r.estimated_hours}h</b></span>
               <span>Asg <b className="font-bold text-ink">{r.assigned_hours}h</b></span>
@@ -119,9 +117,9 @@ export function EstimatedVsActual({ report }: { report: PerformanceReport }) {
             </span>
           </div>
           <div className="mt-2.5 flex flex-col gap-1.5">
-            <div className="h-2.5 rounded-full bg-line-strong" style={{ width: pct(r.estimated_hours) }} title={`Estimated ${r.estimated_hours} h`} />
-            <div className="h-2.5 rounded-full bg-brand" style={{ width: pct(r.assigned_hours) }} title={`Assigned ${r.assigned_hours} h`} />
-            <div className="h-2.5 rounded-full bg-accent" style={{ width: pct(r.actual_hours) }} title={`Actual ${r.actual_hours} h`} />
+            <div className="h-2.5 bg-line-strong" style={{ width: pct(r.estimated_hours) }} title={`Estimated ${r.estimated_hours} h`} />
+            <div className="h-2.5 bg-brand" style={{ width: pct(r.assigned_hours) }} title={`Assigned ${r.assigned_hours} h`} />
+            <div className="h-2.5 bg-volt" style={{ width: pct(r.actual_hours) }} title={`Actual ${r.actual_hours} h`} />
           </div>
           <p className="mt-1.5 text-xs text-muted">Efficiency {formatEfficiency(r.efficiency_pct)}</p>
         </li>

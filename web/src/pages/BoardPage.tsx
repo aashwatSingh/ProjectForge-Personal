@@ -54,7 +54,7 @@ function TaskDetailsPanel({ task, project, onClose, canEdit = false, onMoveToLis
         <p className="eyebrow">Task details</p>
         {onClose ? <button type="button" className="btn-ghost p-1.5 2xl:hidden" onClick={onClose} aria-label="Close task details"><Icon name="x" /></button> : null}
       </div>
-      <h2 className="mt-2 text-[22px] font-extrabold leading-[30px] tracking-[-0.01em]">{task.title}</h2>
+      <h2 className="mt-2 wide text-lg leading-6">{task.title}</h2>
       <p className="mt-2 flex items-center gap-2 text-sm text-body">{project.name} <ModeBadge mode={project.project_type} /></p>
       <div className="mt-6">
         <DetailRow label="Status"><StatusBadge status={task.status} /></DetailRow>
@@ -77,7 +77,7 @@ function TaskDetailsPanel({ task, project, onClose, canEdit = false, onMoveToLis
           ) : (list?.name ?? '—')}
         </DetailRow>
         <DetailRow label="Tags">
-          {task.tags.length ? task.tags.map((t) => <span key={t} className="rounded-lg bg-line px-2.5 py-1 text-xs font-semibold text-body">{t}</span>) : <span className="font-normal text-muted">—</span>}
+          {task.tags.length ? task.tags.map((t) => <span key={t} className="bg-line px-2.5 py-1 text-xs font-semibold text-body">{t}</span>) : <span className="font-normal text-muted">—</span>}
         </DetailRow>
         <DetailRow label="Soft deadlines">
           {task.soft_deadlines_total ? `${task.soft_deadlines_done}/${task.soft_deadlines_total} done${task.next_soft_deadline_at ? ` · next ${formatDate(task.next_soft_deadline_at, { year: undefined })}` : ''}` : <span className="font-normal text-muted">None</span>}
@@ -288,13 +288,13 @@ export function BoardPage() {
               onDragOver={(e) => { e.preventDefault(); setOverColumn(col.status); }}
               onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOverColumn(null); }}
               onDrop={(e) => onDrop(e, col.status)}
-              className={`flex min-h-[420px] min-w-0 flex-col rounded-card border bg-surface-2 p-4 transition ${overColumn === col.status ? 'border-accent' : 'border-line'}`}
+              className={`flex min-h-[420px] min-w-0 flex-col border bg-surface-2 p-4 transition ${overColumn === col.status ? 'border-accent' : 'border-line'}`}
             >
               <header className="flex h-7 items-center justify-between">
-                <h2 className="flex items-center gap-2 text-sm font-bold"><span className={`h-2 w-2 rounded-full ${COLUMN_DOT[col.status]}`} />{col.label}</h2>
+                <h2 className="wide flex items-center gap-2 text-[13px]"><span className={`h-2 w-2 ${COLUMN_DOT[col.status]}`} />{col.label}</h2>
                 <span className="flex items-center gap-1">
                   {canCreate ? <button type="button" className="btn-ghost p-1" onClick={() => setCreating(col.status)} aria-label={`Add task to ${col.label}`}><Icon name="plus" className="h-3.5 w-3.5" /></button> : null}
-                  <span className="flex h-[22px] min-w-6 items-center justify-center rounded-full bg-line px-2 text-xs font-semibold text-body">{columns[col.status].length}</span>
+                  <span className="flex h-[22px] min-w-6 items-center justify-center bg-line px-2 text-xs font-semibold text-body">{columns[col.status].length}</span>
                 </span>
               </header>
               <div className="mt-3 flex flex-1 flex-col gap-2">
@@ -311,13 +311,13 @@ export function BoardPage() {
                     onDragStart={onDragStart}
                   />
                 ))}
-                {columns[col.status].length === 0 ? <p className="rounded-btn border border-dashed border-line py-8 text-center text-xs text-muted">Drop tasks here</p> : null}
+                {columns[col.status].length === 0 ? <p className="border border-dashed border-line py-8 text-center text-xs text-muted">Drop tasks here</p> : null}
               </div>
             </section>
           ))}
         </div>
         {selected ? (
-          // Below 1536px the panel slides in from the right so the four columns keep the mockup's card width.
+          // Below 1536px the panel slides in from the right so the four columns keep their card width.
           <div className="fixed inset-y-0 right-0 z-40 w-full max-w-[360px] overflow-y-auto border-l border-line bg-canvas p-4 shadow-pop 2xl:sticky 2xl:top-8 2xl:z-auto 2xl:max-w-none 2xl:self-start 2xl:overflow-visible 2xl:border-0 2xl:bg-transparent 2xl:p-0 2xl:shadow-none">
             <TaskDetailsPanel task={selected} project={project} onClose={() => setSelectedId(null)} canEdit={canEditTask(project.my_role, selected, user?.id)} onMoveToList={(t, listId) => void moveToList(t, listId)} />
           </div>
