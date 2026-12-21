@@ -2,6 +2,8 @@
 
 CS 3354.001 · Team 3 · **eLeet Coderz**: Jon Sorey, Tyler Gaines, Preethi Seereddy, Saaqib Shaik, Myoram Langwang, Aashwat Singh
 
+My part: the task and project-membership features.
+
 A project management web app with Python FastAPI on the backend, React + TypeScript + Tailwind (Vite) on the frontend, and PostgreSQL / Supabase for storage. When no database is configured, it falls back to SQLite automatically, so the demo needs no setup.
 
 ## Quick start (zero config)
