@@ -2,8 +2,9 @@
  * @author Saaqib Shaik - matches projects.html
  * @description All of the user's projects as color-coded cards with All / School / Personal / Work filter
  *   tabs and a New project button. Selecting a card shows that project below as a To-do / In progress /
- *   Completed board with member avatars, like the mockup. Card color and order (drag to reorder) are saved
- *   per user; completion bars update live.
+ *   Completed board with member avatars. Card color and order (drag to reorder) are saved
+ *   per user; completion bars update live. Pending project invitations appear on top with Accept / Decline,
+ *   even for someone who is not in any project yet.
  * @traces SE-FR-16, SE-FR-17, SE-FR-18, SE-NFR-09, SE-NFR-10, UC-12, UC-13
  */
 import { useEffect, useMemo, useState, type DragEvent } from 'react';
@@ -11,6 +12,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../features/auth/AuthProvider';
 import { CreateProjectModal } from '../features/projects/CreateProjectModal';
 import { PROJECT_TYPES } from '../features/projects/model';
+import { PendingInvitations } from '../features/members/PendingInvitations';
 import { ProjectCard } from '../features/projects/ProjectCard';
 import { projectController } from '../features/projects/projectController';
 import { useProjectScope } from '../features/projects/ProjectScope';
@@ -30,7 +32,7 @@ const COLUMNS: { key: string; label: string; dot: string; match: (t: Task) => bo
 function MiniTask({ task }: { task: Task }) {
   const done = task.status === 'done';
   return (
-    <Link to={`/tasks/${task.id}`} className="block rounded-btn border border-line bg-surface px-3.5 py-2.5 hover:border-line-strong">
+    <Link to={`/tasks/${task.id}`} className="block border border-line bg-surface px-3.5 py-2.5 hover:border-line-strong">
       <span className={`flex items-center gap-2 text-sm font-semibold leading-5 ${done ? 'text-body' : 'text-ink'}`}>
         {done ? <Icon name="check-circle" className="h-4 w-4 text-ok" /> : null}
         <span className="truncate">{task.title}</span>
@@ -92,6 +94,12 @@ export function ProjectsPage() {
         subtitle={<><b>{active}</b> active · {projects.length} total</>}
         actions={<button type="button" className="btn-primary" onClick={() => setCreating(true)}><Icon name="plus" /> New project</button>}
       />
+      <PendingInvitations
+        onAccepted={async (inv) => {
+          await refresh();
+          setCurrentProjectId(inv.project_id);
+        }}
+      />
       <div className="-mt-4 mb-6">
         <Segmented ariaLabel="Project mode" value={type} onChange={setType} options={[{ value: 'all', label: 'All' }, ...PROJECT_TYPES.map((t) => ({ value: t.value, label: t.label }))]} />
       </div>
@@ -128,7 +136,7 @@ export function ProjectsPage() {
             <section className="card mt-6 p-6" aria-label={`${selected.name} board`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <Link to={`/projects/${selected.id}`} className="text-[22px] font-extrabold leading-[30px] tracking-[-0.01em] text-ink hover:underline">{selected.name}</Link>
+                  <Link to={`/projects/${selected.id}`} className="wide text-xl leading-7 hover:underline">{selected.name}</Link>
                   <ModeBadge mode={selected.project_type} />
                 </div>
                 <span className="flex items-center gap-3">
@@ -137,19 +145,19 @@ export function ProjectsPage() {
                 </span>
               </div>
               {tasks === null ? <Spinner /> : (
-                <div className="mt-4 grid gap-5 rounded-xl border border-line bg-surface-2 px-5 pb-5 pt-4 md:grid-cols-3">
+                <div className="mt-4 grid gap-5 border border-line bg-surface-2 px-5 pb-5 pt-4 md:grid-cols-3">
                   {COLUMNS.map((col) => {
                     const items = tasks.filter(col.match);
                     return (
                       <div key={col.key} className="min-w-0">
                         <div className="flex h-7 items-center justify-between">
-                          <span className="flex items-center gap-2 text-sm font-bold text-ink"><span className={`h-2 w-2 rounded-full ${col.dot}`} />{col.label}</span>
-                          <span className="flex h-[22px] min-w-6 items-center justify-center rounded-full bg-line px-2 text-xs font-semibold text-body">{items.length}</span>
+                          <span className="wide flex items-center gap-2 text-[13px]"><span className={`h-2 w-2 ${col.dot}`} />{col.label}</span>
+                          <span className="flex h-[22px] min-w-6 items-center justify-center bg-line px-2 text-xs font-semibold text-body">{items.length}</span>
                         </div>
                         <div className="mt-2 flex flex-col gap-2">
                           {items.slice(0, 6).map((t) => <MiniTask key={t.id} task={t} />)}
                           {items.length > 6 ? <Link to={`/board?project=${selected.id}`} className="text-xs font-semibold text-accent">+{items.length - 6} more on the board →</Link> : null}
-                          {items.length === 0 ? <p className="rounded-btn border border-dashed border-line py-6 text-center text-xs text-muted">Nothing here</p> : null}
+                          {items.length === 0 ? <p className="border border-dashed border-line py-6 text-center text-xs text-muted">Nothing here</p> : null}
                         </div>
                       </div>
                     );

@@ -1,17 +1,19 @@
 /**
- * @author eLeet Coderz (Team 3) - visual language from the 15 HTML mockups (dashboard.html design system)
- * @description Reusable building blocks shared by every screen: the mockups' icons, the gold-hammer logo,
- *   tinted pills (always paired with text or an icon so color-blind users never rely on color alone), the
- *   four tinted avatar tones, progress bars, cards, the segmented control, switches, modals, empty / loading /
- *   error states, and the "couldn't save - Retry / Cancel" banner.
+ * @author eLeet Coderz (Team 3)
+ * @description Reusable building blocks shared by every screen, in the Obsidian look: the icons, the hammer logo
+ *   and wordmark, the "03 // /TASKS" section label, glitch text, outlined tags (always paired with text or an
+ *   icon so color-blind users never rely on color alone), square avatars, progress bars, cards, the segmented
+ *   control, switches, modals, empty / loading / error states, and the "couldn't save - Retry / Cancel" banner.
  * @traces SE-FR-15, SE-NFR-04, SE-NFR-05, UC-01, UC-06, UC-17
  */
 import { useEffect, useRef, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import { initials } from './format';
+import { sectionFor } from './sections';
 import type { ApiError } from '../services/apiClient';
 
 // ---------------------------------------------------------------------------
-// Icons (inline SVG, 24px grid, stroke = currentColor) - paths match the mockups' sidebar icons
+// Icons (inline SVG, 24px grid, stroke = currentColor)
 // ---------------------------------------------------------------------------
 const PATHS: Record<string, string> = {
   home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z',
@@ -68,8 +70,8 @@ export function Icon({ name, className = 'h-4 w-4', title }: { name: keyof typeo
       fill="none"
       stroke="currentColor"
       strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
       className={`shrink-0 ${className}`}
       aria-hidden={title ? undefined : true}
       role={title ? 'img' : undefined}
@@ -80,29 +82,50 @@ export function Icon({ name, className = 'h-4 w-4', title }: { name: keyof typeo
   );
 }
 
-/** Official gold-hammer logo (web/public/logo.png) with the live gold wordmark, as in every mockup. */
-export function Logo({ className = 'h-10', withName = false, nameClass = 'text-xl' }: { className?: string; withName?: boolean; nameClass?: string }) {
+/** The hammer logo (web/public/logo.png), drained of its gold so it reads as chrome, with the wide wordmark. */
+export function Logo({ className = 'h-10', withName = false, nameClass = 'text-base' }: { className?: string; withName?: boolean; nameClass?: string }) {
   return (
     <span className="inline-flex items-center gap-3">
-      <img src="/logo.png" alt={withName ? '' : 'ProjectForge'} className={`block w-auto ${className}`} />
-      {withName ? <span className={`font-bold tracking-[-0.02em] text-gold ${nameClass}`}>ProjectForge</span> : null}
+      <img src="/logo.png" alt={withName ? '' : 'ProjectForge'} className={`block w-auto brightness-[0.35] grayscale dark:brightness-150 dark:contrast-125 ${className}`} />
+      {withName ? <GlitchText className={`display ${nameClass}`}>ProjectForge</GlitchText> : null}
     </span>
   );
 }
 
+/** Text with pink and violet slice layers. They fire on hover or focus of a `group` ancestor, or once with `burst`. */
+export function GlitchText({ children, className = '', burst }: { children: string; className?: string; burst?: boolean }) {
+  return (
+    <span className={`glitch ${className}`} data-text={children} data-burst={burst ? 'true' : undefined}>
+      {children}
+    </span>
+  );
+}
+
+/** File-path label on a hairline: `03 // /TASKS`. */
+export function SectionLabel({ index, path, children, className = '' }: { index: string; path: string; children?: ReactNode; className?: string }) {
+  return (
+    <div className={`mono-label flex items-center justify-between gap-4 border-t border-line pt-3 text-muted ${className}`}>
+      <p>
+        <span className="text-accent">{index}</span> {'//'} {path}
+      </p>
+      {children}
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
-// Pills / badges (mockup .pill: tinted background, no border)
+// Tags (a square outline and a mono label)
 // ---------------------------------------------------------------------------
 export type Tone = 'neutral' | 'brand' | 'ok' | 'warn' | 'danger' | 'info' | 'accent';
 
 export const TONE_CLASS: Record<Tone, string> = {
-  neutral: 'bg-line text-body',
-  brand: 'bg-brand/15 text-brand',
-  ok: 'bg-ok/15 text-ok',
-  warn: 'bg-warn/15 text-warn',
-  danger: 'bg-danger/15 text-danger',
-  info: 'bg-info/15 text-info',
-  accent: 'bg-accent-deep text-accent-tint',
+  neutral: 'border-line-strong text-body',
+  brand: 'border-ink/60 text-ink',
+  ok: 'border-ok/50 text-ok',
+  warn: 'border-warn/50 text-warn',
+  danger: 'border-danger/60 text-danger',
+  info: 'border-info/50 text-info',
+  accent: 'border-volt/60 bg-accent-deep text-accent-tint',
 };
 
 export function Badge({ tone = 'neutral', icon, children, className = '' }: { tone?: Tone; icon?: string; children: ReactNode; className?: string }) {
@@ -114,7 +137,7 @@ export function Badge({ tone = 'neutral', icon, children, className = '' }: { to
   );
 }
 
-/** Project mode badge exactly as the mockups: School = purple, Work = info blue, Personal = gold. */
+/** Project mode badge: School = violet, Work = info blue, Personal = amber. */
 export function ModeBadge({ mode }: { mode: string }) {
   const tone: Tone = mode === 'school' ? 'accent' : mode === 'work' ? 'info' : 'warn';
   return <Badge tone={tone}>{mode.charAt(0).toUpperCase() + mode.slice(1)}</Badge>;
@@ -154,7 +177,7 @@ export function PriorityBadge({ priority }: { priority: string }) {
     <Badge tone={meta.tone}>
       <span className="flex items-end gap-px" aria-hidden>
         {[1, 2, 3].map((i) => (
-          <span key={i} className={`w-[3px] rounded-sm ${i <= meta.bars ? 'bg-current' : 'bg-current/25'}`} style={{ height: 3 + i * 2 }} />
+          <span key={i} className={`w-[3px] ${i <= meta.bars ? 'bg-current' : 'bg-current/25'}`} style={{ height: 3 + i * 2 }} />
         ))}
       </span>
       {meta.label}
@@ -172,8 +195,8 @@ export function RoleBadge({ role }: { role: string }) {
   );
 }
 
-/** The mockups' four avatar tones: purple, info blue, gold, green. */
-const AVATAR_TONES = ['bg-accent-deep text-accent-tint', 'bg-info/20 text-info', 'bg-warn/20 text-warn', 'bg-ok/20 text-ok'];
+/** Four avatar tones: violet, inverted, carbon and outlined. Pink stays reserved for what is active or live. */
+const AVATAR_TONES = ['bg-accent-deep text-accent-tint', 'bg-brand text-brand-ink', 'bg-line text-ink', 'bg-surface text-ink ring-1 ring-inset ring-line-strong'];
 
 export function avatarTone(name: string): string {
   let hash = 0;
@@ -183,10 +206,10 @@ export function avatarTone(name: string): string {
 
 export function Avatar({ name, url, size = 'h-8 w-8', className = '', text = 'text-[13px]' }: { name: string; url?: string | null; size?: string; className?: string; text?: string }) {
   if (url) {
-    return <img src={url} alt="" className={`${size} shrink-0 rounded-full object-cover ${className}`} referrerPolicy="no-referrer" />;
+    return <img src={url} alt="" className={`${size} shrink-0 object-cover ${className}`} referrerPolicy="no-referrer" />;
   }
   return (
-    <span className={`${size} ${text} inline-flex shrink-0 items-center justify-center rounded-full font-bold ${avatarTone(name)} ${className}`} aria-label={name} title={name}>
+    <span className={`${size} ${text} inline-flex shrink-0 items-center justify-center font-mono font-medium ${avatarTone(name)} ${className}`} aria-label={name} title={name}>
       {initials(name)}
     </span>
   );
@@ -198,7 +221,7 @@ export function AvatarStack({ people, max = 4 }: { people: { name: string; url?:
       {people.slice(0, max).map((p, i) => (
         <Avatar key={`${p.name}-${i}`} name={p.name} url={p.url} size="h-7 w-7" text="text-[11px]" className={`border-2 border-surface ${i ? '-ml-2' : ''}`} />
       ))}
-      {people.length > max ? <span className="-ml-2 inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-surface bg-line text-[10px] font-bold text-body">+{people.length - max}</span> : null}
+      {people.length > max ? <span className="-ml-2 inline-flex h-7 w-7 items-center justify-center border-2 border-surface bg-line text-[10px] font-bold text-body">+{people.length - max}</span> : null}
     </span>
   );
 }
@@ -213,25 +236,33 @@ export function ProgressBar({ value, color, label, size = 'h-2', showValue = tru
           {showValue ? <span className="text-sm font-bold text-ink">{value.toFixed(2)}%</span> : null}
         </div>
       ) : null}
-      <div className={`${size} w-full overflow-hidden rounded-full bg-line`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={typeof label === 'string' ? label : 'Progress'}>
-        <div className={`h-full rounded-full transition-all duration-500 ${color ? '' : 'bg-brand'}`} style={{ width: `${pct}%`, background: color }} />
+      <div className={`${size} w-full overflow-hidden bg-line`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={typeof label === 'string' ? label : 'Progress'}>
+        <div className={`h-full transition-all duration-500 ${color ? '' : 'bg-brand'}`} style={{ width: `${pct}%`, background: color }} />
       </div>
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Layout helpers (mockup .page-head / .card)
+// Layout helpers
 // ---------------------------------------------------------------------------
+/** The section label, the title at full width (smaller when it is a sentence, like a task title), then one ruled row with the subtitle and the page's actions. */
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
+  const section = sectionFor(useLocation().pathname);
+  const today = new Date().toLocaleDateString(undefined, { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
   return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0">
-        <h1 className="page-title">{title}</h1>
-        {subtitle ? <div className="page-sub">{subtitle}</div> : null}
-      </div>
-      {actions ? <div className="flex flex-wrap items-center gap-3">{actions}</div> : null}
-    </div>
+    <header className="mb-8">
+      {section ? <SectionLabel index={section.index} path={section.path}><span className="hidden sm:inline">{today}</span></SectionLabel> : null}
+      <h1 className={`page-title mt-5 ${title.length > 24 ? 'text-[clamp(1.75rem,3.4vw,2.875rem)]' : ''}`}>
+        <GlitchText key={title} burst>{title}</GlitchText>
+      </h1>
+      {subtitle || actions ? (
+        <div className="mt-6 flex flex-col gap-3 border-y border-line py-3 md:flex-row md:items-center md:justify-between">
+          <div className="page-sub min-w-0">{subtitle}</div>
+          {actions ? <div className="flex flex-wrap items-center gap-2.5 md:shrink-0">{actions}</div> : null}
+        </div>
+      ) : null}
+    </header>
   );
 }
 
@@ -239,7 +270,7 @@ export function Card({ title, actions, children, className = '', bodyClass = '' 
   return (
     <section className={`card p-6 ${className}`}>
       {title || actions ? (
-        <header className="mb-4 flex items-center justify-between gap-3">
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <h2 className="card-title">{title}</h2>
           {actions ? <div className="card-meta flex items-center gap-2">{actions}</div> : null}
         </header>
@@ -253,14 +284,14 @@ export function StatCard({ label, value, hint, icon, tone = 'brand', selected }:
   return (
     <div className={`card px-6 py-5 ${selected ? 'border-accent' : ''}`}>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[15px] font-semibold text-ink">{label}</p>
+        <p className="mono-label text-muted">{label}</p>
         {icon ? (
-          <span className={`rounded-lg p-1.5 ${TONE_CLASS[tone]}`}>
+          <span className={`border p-1.5 ${TONE_CLASS[tone]}`}>
             <Icon name={icon} className="h-4 w-4" />
           </span>
         ) : null}
       </div>
-      <p className="mt-2 truncate text-[32px] font-extrabold leading-10 tracking-[-0.02em] text-ink">{value}</p>
+      <p className="stat mt-3 truncate text-[28px] leading-9">{value}</p>
       {hint ? <p className="mt-1 text-sm text-muted">{hint}</p> : null}
     </div>
   );
@@ -268,9 +299,11 @@ export function StatCard({ label, value, hint, icon, tone = 'brand', selected }:
 
 export function Spinner({ label = 'Loading…' }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center gap-3 py-10 text-sm text-muted" role="status">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+    <div className="mono-label flex flex-col items-center justify-center gap-3 py-10 text-muted" role="status">
       {label}
+      <span className="block h-px w-40 overflow-hidden bg-line-strong" aria-hidden>
+        <span className="block h-full w-1/3 bg-accent [animation:scan_1.1s_cubic-bezier(0.76,0,0.24,1)_infinite]" />
+      </span>
     </div>
   );
 }
@@ -278,10 +311,10 @@ export function Spinner({ label = 'Loading…' }: { label?: string }) {
 export function EmptyState({ icon = 'folder', title, children, action }: { icon?: string; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-      <span className="mb-3 rounded-full bg-accent-deep p-3 text-accent-tint">
-        <Icon name={icon} className="h-6 w-6" />
+      <span className="mb-4 border border-volt/60 bg-accent-deep p-3 text-accent-tint">
+        <Icon name={icon} className="h-5 w-5" />
       </span>
-      <p className="font-semibold text-ink">{title}</p>
+      <p className="wide text-[15px]">{title}</p>
       {children ? <div className="mt-1 max-w-md text-sm text-muted">{children}</div> : null}
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
@@ -295,7 +328,7 @@ export function Alert({ tone = 'danger', title, children, onClose }: { tone?: To
     danger: 'border-danger/40 text-danger', info: 'border-info/40 text-info', accent: 'border-accent/40 text-accent-tint',
   };
   return (
-    <div className={`flex items-start gap-3 rounded-xl border bg-surface px-4 py-3 text-sm ${accent[tone]}`} role={tone === 'danger' ? 'alert' : 'status'}>
+    <div className={`flex items-start gap-3 border bg-surface px-4 py-3 text-sm ${accent[tone]}`} role={tone === 'danger' ? 'alert' : 'status'}>
       <Icon name={icon} className="mt-0.5 h-4 w-4" />
       <div className="min-w-0 flex-1 text-ink">
         {title ? <p className="font-semibold">{title}</p> : null}
@@ -318,7 +351,7 @@ export function Alert({ tone = 'danger', title, children, onClose }: { tone?: To
 export function RetryBanner({ error, onRetry, onCancel, busy, title = 'Your changes were not saved yet.', hint = 'We tried again automatically. Your input is kept - retry now or cancel.' }: { error: ApiError | null; onRetry: () => void; onCancel: () => void; busy?: boolean; title?: string; hint?: string }) {
   if (!error) return null;
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm sm:flex-row sm:items-center" role="alert">
+    <div className="flex flex-col gap-3 border border-warn/40 bg-warn/10 px-4 py-3 text-sm sm:flex-row sm:items-center" role="alert">
       <Icon name="alert" className="h-5 w-5 text-warn" />
       <div className="flex-1">
         <p className="font-semibold text-ink">{title}</p>
@@ -339,12 +372,12 @@ export function RetryBanner({ error, onRetry, onCancel, busy, title = 'Your chan
 export function AccessDenied({ title = 'Access denied', children }: { title?: string; children?: ReactNode }) {
   return (
     <div className="card flex flex-col items-center px-6 py-14 text-center">
-      <span className="mb-3 rounded-full bg-danger/15 p-3 text-danger">
-        <Icon name="lock" className="h-7 w-7" />
+      <span className="mb-5 border border-danger/60 p-3 text-danger">
+        <Icon name="lock" className="h-6 w-6" />
       </span>
-      <p className="text-lg font-bold text-ink">{title}</p>
-      <p className="mt-1 max-w-md text-sm text-body">{children ?? 'Your role in this project does not allow this view.'}</p>
-      <p className="mt-3 font-mono text-xs text-danger">HTTP 403 · Access denied</p>
+      <p className="display text-3xl">{title}</p>
+      <p className="mt-3 max-w-md text-sm text-body">{children ?? 'Your role in this project does not allow this view.'}</p>
+      <p className="mono-label mt-5 text-danger">HTTP 403 · Access denied</p>
     </div>
   );
 }
@@ -370,7 +403,7 @@ export function Field({ label, error, hint, children, htmlFor }: { label: string
   );
 }
 
-/** Mockup .toggle: 44 x 24 track, purple when on. */
+/** A square 44 x 24 switch: outlined when off, filled with the signal colour when on. */
 export function Toggle({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <button
@@ -380,9 +413,9 @@ export function Toggle({ checked, onChange, label, disabled }: { checked: boolea
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative h-6 w-11 shrink-0 rounded-full transition disabled:opacity-50 ${checked ? 'bg-accent' : 'bg-line'}`}
+      className={`relative h-6 w-11 shrink-0 border transition disabled:opacity-50 ${checked ? 'border-accent bg-accent' : 'border-line-strong bg-transparent'}`}
     >
-      <span className={`absolute top-[3px] h-[18px] w-[18px] rounded-full transition-all ${checked ? 'left-[23px] bg-ink' : 'left-[3px] bg-muted'}`} />
+      <span className={`absolute top-[3px] h-4 w-4 transition-all ${checked ? 'left-[23px] bg-brand-ink' : 'left-[3px] bg-muted'}`} />
     </button>
   );
 }
@@ -430,10 +463,10 @@ export function Modal({ open, title, onClose, children, footer, wide }: { open: 
   }, [open]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-4 pt-[8vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 p-4 pt-[8vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={panel} role="dialog" aria-modal="true" aria-label={title} className={`card w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} shadow-pop`}>
         <header className="flex items-center justify-between border-b border-line px-6 py-4">
-          <h2 className="text-lg font-bold">{title}</h2>
+          <h2 className="wide text-lg">{title}</h2>
           <button type="button" className="btn-ghost p-2" onClick={onClose} aria-label="Close">
             <Icon name="x" />
           </button>
@@ -445,10 +478,10 @@ export function Modal({ open, title, onClose, children, footer, wide }: { open: 
   );
 }
 
-/** Mockup .seg / .filters: pill group, active item is deep purple with a light purple label. */
+/** One outlined strip; the active item is inverted. */
 export function Segmented<T extends string>({ value, options, onChange, ariaLabel }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; ariaLabel: string }) {
   return (
-    <div className="inline-flex gap-1 rounded-xl border border-line bg-surface p-1" role="tablist" aria-label={ariaLabel}>
+    <div className="inline-flex border border-line-strong" role="tablist" aria-label={ariaLabel}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -456,7 +489,7 @@ export function Segmented<T extends string>({ value, options, onChange, ariaLabe
           role="tab"
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`h-8 rounded-lg px-4 text-sm transition ${value === o.value ? 'bg-accent-deep font-semibold text-accent-tint' : 'font-medium text-nav hover:text-ink'}`}
+          className={`mono-label h-9 px-3.5 transition-colors ${value === o.value ? 'bg-brand text-brand-ink' : 'text-nav hover:text-ink'}`}
         >
           {o.label}
         </button>

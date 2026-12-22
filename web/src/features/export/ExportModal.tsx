@@ -1,16 +1,15 @@
 /**
  * @author Saaqib Shaik
- * @description The export dialog. Calendar tab: choose which deadlines to include and a destination; for
- *   Google / Outlook the user must explicitly allow access first - declining cancels without sharing
- *   anything. A provider already connected in Settings > Connections counts as that consent, so the
- *   prompt is skipped. Spreadsheet tab: choose sheets; financial sheets are only offered to owners and managers
- *   (the server enforces the same rule). Shows "Nothing to export" and success counts from the server.
- *   If an export fails the choices stay as they were and the dialog offers Retry or Cancel; it never
- *   reports success for an export that did not happen.
+ * @description The export dialog. Calendar tab: choose which deadlines to include and a destination. The
+ *   iCal file downloads at once. Google / Outlook always ask for explicit consent first - declining cancels
+ *   and shares nothing. Spreadsheet tab: choose sheets; financial sheets are only offered to owners and
+ *   managers (the server enforces the same rule); Excel downloads, Google Sheets needs the Google
+ *   authorization. Shows "Nothing to export" and success counts from the server. When a provider is not
+ *   set up on the server, or the connection fails, the server's message is shown with Retry and Cancel and
+ *   the choices stay as they were; it never reports success for an export that did not happen.
  * @traces SE-FR-19, SE-FR-20, UC-14, UC-15
  */
 import { useEffect, useRef, useState } from 'react';
-import { useAuth } from '../auth/AuthProvider';
 import type { CalendarExportResult, Role, SheetsExportResult, SpreadsheetSection } from '../../shared/types';
 import { isManager } from '../../shared/permissions';
 import { formatDateTime } from '../../shared/format';
@@ -33,7 +32,6 @@ const SECTIONS: { value: SpreadsheetSection; label: string; financial?: boolean 
 
 export function ExportModal({ open, onClose, projectId, projectName, role, initialTab = 'calendar', initialTarget = 'ical' }: { open: boolean; onClose: () => void; projectId: string; projectName: string; role: Role; initialTab?: Tab; initialTarget?: CalTarget }) {
   const manager = isManager(role);
-  const { user } = useAuth();
   const [tab, setTab] = useState<Tab>(initialTab);
   const [target, setTarget] = useState<CalTarget>(initialTarget);
   const [includes, setIncludes] = useState<CalendarIncludes>({ include_project_deadline: true, include_task_due_dates: true, include_soft_deadlines: true });
@@ -79,19 +77,14 @@ export function ExportModal({ open, onClose, projectId, projectName, role, initi
     }
   };
 
-  const providerConnected =
-    target === 'google' ? !!user?.connected_accounts.google_calendar.connected : target === 'outlook' ? !!user?.connected_accounts.outlook.connected : false;
-
   const exportCalendar = () => {
     if (target === 'ical') {
       void run(async () => {
         const { count, filename } = await exportController.downloadIcs(projectId, includes);
         setMessage({ tone: 'ok', text: `${count} deadline${count === 1 ? '' : 's'} saved to ${filename}` });
       });
-    } else if (providerConnected) {
-      answerConsent(true);  // consent was given when the account was connected in Settings
     } else {
-      setConsentOpen(true);
+      setConsentOpen(true); // UC-14: always ask first; Decline shares nothing
     }
   };
 
@@ -108,7 +101,7 @@ export function ExportModal({ open, onClose, projectId, projectName, role, initi
     run(async () => {
       if (kind === 'excel') {
         const { count, filename } = await exportController.downloadXlsx(projectId, sections);
-        setMessage({ tone: 'ok', text: `${count} records saved to ${filename}` });
+        setMessage({ tone: 'ok', text: `${count} record${count === 1 ? '' : 's'} saved to ${filename}` });
       } else {
         const result = await exportController.toSheets(projectId, sections);
         setSheets(result);
@@ -156,7 +149,7 @@ export function ExportModal({ open, onClose, projectId, projectName, role, initi
                   ['outlook', 'Outlook', 'Requires your permission'],
                 ] as [CalTarget, string, string][]).map(([value, label, hint]) => (
                   <button key={value} type="button" onClick={() => setTarget(value)} aria-pressed={target === value}
-                    className={`rounded-lg border p-3 text-left ${target === value ? 'border-brand bg-brand/5' : 'border-line hover:bg-surface-2'}`}>
+                    className={`border p-3 text-left ${target === value ? 'border-brand bg-brand/5' : 'border-line hover:bg-surface-2'}`}>
                     <span className="block text-sm font-semibold">{label}</span>
                     <span className="block text-xs text-muted">{hint}</span>
                   </button>
@@ -164,7 +157,7 @@ export function ExportModal({ open, onClose, projectId, projectName, role, initi
               </div>
             </fieldset>
             {consentOpen ? (
-              <div className="rounded-xl border border-brand/40 bg-brand/5 p-4" role="alertdialog" aria-label="Calendar permission">
+              <div className="border border-brand/40 bg-brand/5 p-4" role="alertdialog" aria-label="Calendar permission">
                 <p className="flex items-center gap-2 font-semibold"><Icon name="shield" /> Allow ProjectForge to add events to {providerName}?</p>
                 <p className="mt-1 text-sm text-muted">Only the deadlines selected above are shared. Declining cancels the export and nothing leaves ProjectForge.</p>
                 <div className="mt-3 flex gap-2">
@@ -173,17 +166,12 @@ export function ExportModal({ open, onClose, projectId, projectName, role, initi
                 </div>
               </div>
             ) : (
-              <div className="space-y-2">
-                {providerConnected ? (
-                  <p className="flex items-center gap-1.5 text-xs text-ok"><Icon name="check" className="h-3.5 w-3.5" /> Using your connected {providerName} account (Settings &gt; Connections).</p>
-                ) : null}
-                <button type="button" className="btn-primary" onClick={exportCalendar} disabled={busy}>
-                  <Icon name="download" /> {busy ? 'Exporting…' : 'Export deadlines'}
-                </button>
-              </div>
+              <button type="button" className="btn-primary" onClick={exportCalendar} disabled={busy}>
+                <Icon name="download" /> {busy ? 'Exporting…' : 'Export deadlines'}
+              </button>
             )}
             {links.length > 0 ? (
-              <ul className="divide-y divide-line rounded-lg border border-line">
+              <ul className="divide-y divide-line border border-line">
                 {links.map((l) => (
                   <li key={l.url} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
                     <span className="min-w-0">
@@ -205,7 +193,7 @@ export function ExportModal({ open, onClose, projectId, projectName, role, initi
               {SECTIONS.map((s) => {
                 const locked = s.financial && !manager;
                 return (
-                  <label key={s.value} className={`flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm ${locked ? 'opacity-60' : ''}`}>
+                  <label key={s.value} className={`flex items-center gap-2 border border-line px-3 py-2 text-sm ${locked ? 'opacity-60' : ''}`}>
                     <input type="checkbox" disabled={locked} checked={!locked && sections.includes(s.value)} onChange={() => toggleSection(s.value)} />
                     {s.label}
                     {locked ? <span className="ml-auto flex items-center gap-1 text-xs text-muted"><Icon name="lock" className="h-3 w-3" /> Managers only</span> : null}
@@ -225,7 +213,7 @@ export function ExportModal({ open, onClose, projectId, projectName, role, initi
             {sheets ? (
               <div className="space-y-2">
                 {sheets.sheets.map((s) => (
-                  <details key={s.title} className="rounded-lg border border-line">
+                  <details key={s.title} className="border border-line">
                     <summary className="cursor-pointer px-3 py-2 text-sm font-semibold">{s.title} · {s.values.length - 1} rows</summary>
                     <pre className="max-h-48 overflow-auto bg-surface-2 p-3 text-xs">{s.values.slice(0, 20).map((r) => r.join('\t')).join('\n')}</pre>
                   </details>

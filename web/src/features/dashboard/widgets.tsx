@@ -19,9 +19,9 @@ interface BudgetRow { project_id: string; name: string; currency: string; bid_am
 interface TaskProgress { total: number; done: number; progress_pct: number; due_today: number }
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const BIG = 'text-[44px] font-extrabold leading-[52px] tracking-[-0.02em] text-ink';
+const BIG = 'stat py-1 text-[clamp(2rem,3.2vw,2.75rem)]';
 
-/** "Today" / "Tmrw" / "Nov 20" pill, colored like the mockup (gold, blue, purple). */
+/** "Today" / "Tmrw" / "Nov 20" pill, amber for today, blue for tomorrow, violet after that. */
 export function duePill(iso: string, now: Date = new Date()): { label: string; tone: 'warn' | 'info' | 'accent' | 'danger' } {
   const d = new Date(iso);
   const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
@@ -45,7 +45,7 @@ function DeadlineRow({ event }: { event: CalendarEvent }) {
     <li className="border-b border-line last:border-b-0">
       <Link to={to} className="flex h-14 items-center justify-between gap-3 hover:opacity-90">
         <span className="flex min-w-0 items-center gap-3">
-          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: event.color }} aria-hidden />
+          <span className="h-2.5 w-2.5 shrink-0" style={{ background: event.color }} aria-hidden />
           <span className="min-w-0">
             <span className="block truncate text-[15px] font-semibold leading-[22px] text-ink">{event.title}</span>
             <span className="block truncate text-[13px] leading-[18px] text-muted">{kind}{event.project_name}</span>
@@ -99,7 +99,7 @@ export function WidgetBody({ type, data }: { type: string; data: Record<string, 
           <p className="mt-1 text-sm text-body">This week</p>
           {t.running_timer ? (
             <Link to={`/tasks/${t.running_timer.task_id}`} className="mt-4 flex items-center gap-2 text-xs font-semibold text-ok">
-              <span className="h-2 w-2 rounded-full bg-ok" /> {t.running_timer.is_paused ? 'Paused' : 'Running'}: {t.running_timer.task_title}
+              <span className="h-2 w-2 bg-ok" /> {t.running_timer.is_paused ? 'Paused' : 'Running'}: {t.running_timer.task_title}
             </Link>
           ) : (
             <Link to="/time" className="mt-4 text-xs font-semibold text-accent">Open time tracking →</Link>
@@ -158,7 +158,7 @@ export function WidgetBody({ type, data }: { type: string; data: Record<string, 
               {n.items.map((item) => (
                 <li key={item.id} className="border-b border-line last:border-b-0">
                   <Link to={item.link || '/notifications'} className="flex items-start gap-3 py-2.5 text-sm">
-                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden />
+                    <span className="mt-1.5 h-2 w-2 shrink-0 bg-accent" aria-hidden />
                     <span><span className="line-clamp-2 text-ink">{item.message}</span><span className="text-xs text-muted">{relativeTime(item.created_at)}</span></span>
                   </Link>
                 </li>
@@ -178,11 +178,11 @@ export function WidgetBody({ type, data }: { type: string; data: Record<string, 
             day.setDate(start.getDate() + i);
             const events = c.events.filter((e) => new Date(e.starts_at).toDateString() === day.toDateString());
             return (
-              <div key={d} className="rounded-btn bg-surface-2 p-2">
-                <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-muted">{d}</p>
+              <div key={d} className="bg-surface-2 p-2">
+                <p className="mono-label text-[11px] text-muted">{d}</p>
                 <p className="text-base font-bold text-ink">{day.getDate()}</p>
                 <div className="mt-1 flex flex-wrap justify-center gap-1">
-                  {events.map((e) => <span key={e.id} className="h-2 w-2 rounded-full" style={{ background: e.color }} title={e.title} />)}
+                  {events.map((e) => <span key={e.id} className="h-2 w-2" style={{ background: e.color }} title={e.title} />)}
                 </div>
               </div>
             );

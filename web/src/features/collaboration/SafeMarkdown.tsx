@@ -27,7 +27,7 @@ function renderInline(nodes: Inline[], memberNames?: Set<string>): ReactNode[] {
       case 'mention': {
         const known = !memberNames || memberNames.has(node.username.toLowerCase());
         return (
-          <span key={i} className={`rounded px-1 font-semibold ${known ? 'bg-brand/10 text-brand' : 'text-muted'}`}>
+          <span key={i} className={`px-1 font-semibold ${known ? 'bg-brand/10 text-brand' : 'text-muted'}`}>
             @{node.username}
           </span>
         );

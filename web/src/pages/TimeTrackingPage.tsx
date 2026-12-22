@@ -33,7 +33,7 @@ function weekDays(): string[] {
   });
 }
 
-/** "2:10" style duration used by the mockup's recent records. */
+/** "2:10" style duration used by the recent records. */
 function hm(hours: number | null): string {
   if (hours == null) return '—';
   const minutes = Math.round(hours * 60);
@@ -65,7 +65,7 @@ function ExportCard() {
     try {
       if (kind === 'excel') {
         const { count, filename } = await exportController.downloadXlsx(project.id, sections);
-        setMessage({ tone: 'ok', text: `${count} records saved to ${filename}` });
+        setMessage({ tone: 'ok', text: `${count} record${count === 1 ? '' : 's'} saved to ${filename}` });
       } else {
         const result = await exportController.toSheets(project.id, sections);
         setMessage({ tone: 'ok', text: result.message });
@@ -175,7 +175,7 @@ export function TimeTrackingPage() {
         <Card
           title="Timer"
           className="flex min-h-[440px] flex-col"
-          actions={running ? <span className="flex items-center gap-1.5 text-xs font-semibold text-ok"><span className="h-2 w-2 rounded-full bg-ok" />{running.is_paused ? 'Paused' : 'Running'}</span> : null}
+          actions={running ? <span className="flex items-center gap-1.5 text-xs font-semibold text-ok"><span className="h-2 w-2 bg-ok" />{running.is_paused ? 'Paused' : 'Running'}</span> : null}
         >
           {myTasks === null ? <Spinner /> : myTasks.length === 0 ? (
             <EmptyState icon="clock" title="No open tasks assigned to you">When a manager assigns you a task, you can time it here.</EmptyState>
@@ -258,7 +258,7 @@ export function TimeTrackingPage() {
             </select>
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Hours" htmlFor="me-hours" hint="0.25 to 24"><input id="me-hours" className="input" type="number" min={0.25} max={24} step="0.25" value={hours} onChange={(e) => setHours(e.target.value)} /></Field>
+            <Field label="Hours" htmlFor="me-hours" hint="More than 0, up to 24 (e.g. 1.5)"><input id="me-hours" className="input" type="number" min={0.01} max={24} step="any" value={hours} onChange={(e) => setHours(e.target.value)} /></Field>
             <Field label="Date" htmlFor="me-date"><input id="me-date" className="input" type="date" value={date} max={todayIso()} onChange={(e) => setDate(e.target.value)} /></Field>
           </div>
           <Field label="Note" htmlFor="me-note"><input id="me-note" className="input" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="Optional" /></Field>

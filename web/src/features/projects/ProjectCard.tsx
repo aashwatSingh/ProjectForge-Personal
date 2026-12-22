@@ -44,12 +44,12 @@ export function ProjectCard({ project, index, total, selected, onSelect, onOpen,
       data-project-id={project.id}
     >
       <div className="flex items-center justify-between gap-3">
-        <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(); }} className="min-w-0 truncate text-left text-lg font-bold leading-[26px] text-ink hover:underline">
+        <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(); }} className="min-w-0 truncate text-left wide text-[17px] leading-[26px] hover:underline">
           {project.name}
         </button>
         <ModeBadge mode={project.project_type} />
       </div>
-      <div className="mt-3 flex items-center justify-between gap-2">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <AvatarStack people={project.members_preview.map((m) => ({ name: m.display_name || m.username, url: m.avatar_url }))} max={4} />
         <span className="flex items-center gap-1.5">
           <RoleBadge role={project.my_role} />
@@ -61,7 +61,7 @@ export function ProjectCard({ project, index, total, selected, onSelect, onOpen,
         </span>
       </div>
       {picking ? (
-        <div className="mt-3 rounded-btn border border-line bg-surface-2 p-3" onClick={(e) => e.stopPropagation()}>
+        <div className="mt-3 border border-line bg-surface-2 p-3" onClick={(e) => e.stopPropagation()}>
           <ColorPicker value={project.card_color} onChange={(hex) => { onRecolor(hex); setPicking(false); }} />
         </div>
       ) : null}

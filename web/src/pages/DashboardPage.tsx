@@ -4,7 +4,8 @@
  *   Customize and New task buttons, then the widget grid (Upcoming deadlines, Task progress, Projects, Time
  *   tracked, Cost summary by default). Customize turns on dragging, hiding and removing widgets, the Add
  *   widget menu and Restore default. Moves are checked for overlap in the browser first and then by the
- *   server; a rejected move snaps back with a red outline. Widget data refreshes live.
+ *   server; a rejected move snaps back with a red outline. Hidden widgets stay listed in a "Hidden widgets"
+ *   strip with a Show button. Widget data refreshes live.
  * @traces SE-FR-21, SE-FR-22, SE-FR-23, SE-FR-24, SE-FR-25, SE-NFR-07, SE-NFR-08, UC-16, UC-17
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -13,8 +14,10 @@ import { useAuth } from '../features/auth/AuthProvider';
 import { dashboardController } from '../features/dashboard/dashboardController';
 import { WidgetGrid } from '../features/dashboard/WidgetGrid';
 import { WidgetBody } from '../features/dashboard/widgets';
+import { useProjectScope } from '../features/projects/ProjectScope';
 import { ApiError } from '../services/apiClient';
 import { useRealtime } from '../services/realtimeClient';
+import { isManager } from '../shared/permissions';
 import type { DashboardPayload, Widget } from '../shared/types';
 import { Alert, Icon, PageHeader, RetryBanner, Spinner } from '../shared/ui';
 import { toApiError } from '../shared/useSave';
@@ -22,6 +25,9 @@ import { toApiError } from '../shared/useSave';
 export function DashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { projects } = useProjectScope();
+  // UI only (the server decides): offer "New task" only to someone who owns or manages a project.
+  const canCreateTasks = projects.some((p) => isManager(p.my_role));
   const [payload, setPayload] = useState<DashboardPayload | null>(null);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,7 +59,17 @@ export function DashboardPage() {
       setNotice(success ?? null);
       setError(null);
     } catch (err) {
-      setError(toApiError(err).detail);
+      const apiErr = toApiError(err);
+      setError(apiErr.detail);
+      // A refusal ("Widget unavailable", "Invalid action") means this screen may be out of date, for example the
+      // widget was removed in another tab. Re-read the layout so it matches the server, but keep the message.
+      if (!apiErr.isConnectivity) {
+        try {
+          setPayload(await dashboardController.load());
+        } catch {
+          /* keep the current grid; the message above already tells the user what happened */
+        }
+      }
     }
   };
 
@@ -76,7 +92,8 @@ export function DashboardPage() {
 
   if (!payload) return error ? <Alert>{error}</Alert> : <Spinner label="Loading your dashboard…" />;
   const present = new Set(payload.widgets.filter((w) => !w.is_hidden).map((w) => w.widget_type));
-  const addable = payload.available_types.filter((t) => !present.has(t.widget_type));
+  const addable = payload.available_types.filter((t) => !present.has(t.widget_type) && !payload.widgets.some((w) => w.is_hidden && w.widget_type === t.widget_type));
+  const hidden = payload.widgets.filter((w) => w.is_hidden);
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   const dueToday = (payload.data.task_progress as { due_today?: number } | undefined)?.due_today;
@@ -99,7 +116,7 @@ export function DashboardPage() {
                 {addOpen ? (
                   <div className="card absolute right-0 z-40 mt-2 w-72 p-2 shadow-pop">
                     {addable.length === 0 ? <p className="p-2 text-sm text-muted">Every widget is already on your dashboard.</p> : addable.map((t) => (
-                      <button key={t.widget_type} type="button" className="block w-full rounded-btn px-3 py-2 text-left hover:bg-surface-2"
+                      <button key={t.widget_type} type="button" className="block w-full px-3 py-2 text-left hover:bg-surface-2"
                         onClick={() => { setAddOpen(false); void apply(() => dashboardController.add(t.widget_type), `${t.title} added`); }}>
                         <span className="block text-sm font-semibold text-ink">{t.title}</span>
                         <span className="block text-xs text-muted">{t.description}</span>
@@ -116,7 +133,7 @@ export function DashboardPage() {
           ) : (
             <>
               <button type="button" className="btn-secondary" onClick={() => setEditing(true)}>Customize</button>
-              <button type="button" className="btn-primary" onClick={() => navigate('/board?new=1')}><Icon name="plus" /> New task</button>
+              {canCreateTasks ? <button type="button" className="btn-primary" onClick={() => navigate('/board?new=1')}><Icon name="plus" /> New task</button> : null}
             </>
           )
         }
@@ -127,6 +144,16 @@ export function DashboardPage() {
         <RetryBanner error={pendingMove?.error ?? null} onRetry={() => pendingMove && void move(pendingMove.widget, pendingMove.x, pendingMove.y)} onCancel={() => setPendingMove(null)} />
         {editing ? <Alert tone="accent">Drag a widget by its handle (or focus the handle and use the arrow keys). Green outline = free spot, red = overlap.</Alert> : null}
       </div>
+      {hidden.length > 0 ? (
+        <section className="card mb-6 flex flex-wrap items-center gap-3 px-5 py-3" aria-label="Hidden widgets">
+          <span className="text-sm font-semibold text-ink">Hidden widgets</span>
+          {hidden.map((w) => (
+            <button key={w.id} type="button" className="btn-secondary btn-sm" onClick={() => void apply(() => dashboardController.show(w.id), `${w.title} is back on your dashboard`)} aria-label={`Show ${w.title}`}>
+              <Icon name="eye" className="h-3.5 w-3.5" /> Show {w.title}
+            </button>
+          ))}
+        </section>
+      ) : null}
       <WidgetGrid
         widgets={payload.widgets}
         columns={payload.grid_columns}

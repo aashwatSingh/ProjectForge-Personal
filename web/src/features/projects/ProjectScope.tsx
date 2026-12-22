@@ -100,9 +100,9 @@ export function ProjectPicker({ className = '' }: { className?: string }) {
   const { projects, currentProjectId, setCurrentProjectId } = useProjectScope();
   if (projects.length === 0) return null;
   return (
-    <label className={`flex items-center gap-2 text-sm ${className}`}>
+    <label className={`flex min-w-0 max-w-full items-center gap-2 text-sm ${className}`}>
       <span className="sr-only">Project</span>
-      <select className="input w-auto min-w-[14rem] py-1.5" value={currentProjectId ?? ''} onChange={(e) => setCurrentProjectId(e.target.value)} aria-label="Current project">
+      <select className="input w-auto min-w-0 max-w-full py-1.5 sm:min-w-[14rem]" value={currentProjectId ?? ''} onChange={(e) => setCurrentProjectId(e.target.value)} aria-label="Current project">
         {projects.map((p) => (
           <option key={p.id} value={p.id}>
             {p.name} · {p.my_role}

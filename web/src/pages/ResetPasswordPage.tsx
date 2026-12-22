@@ -21,7 +21,7 @@ function DemoInbox() {
   const [messages, setMessages] = useState<OutboxMessage[] | null>(null);
   const load = () => authController.devOutbox().then(setMessages).catch(() => setMessages([]));
   return (
-    <div className="rounded-card border border-dashed border-warn/50 bg-surface-2 p-4 text-sm">
+    <div className="border border-dashed border-warn/50 bg-surface-2 p-4 text-sm">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="font-semibold text-ink">Demo inbox</p>
@@ -32,7 +32,7 @@ function DemoInbox() {
       {messages && messages.length === 0 ? <p className="mt-3 text-xs text-muted">No messages yet.</p> : null}
       <ul className="mt-3 space-y-2">
         {(messages ?? []).slice(0, 5).map((m) => (
-          <li key={m.sent_at + m.link} className="rounded-btn border border-line bg-surface p-3">
+          <li key={m.sent_at + m.link} className="border border-line bg-surface p-3">
             <p className="font-semibold text-ink">{m.subject}</p>
             <p className="text-xs text-muted">To {m.to} · {relativeTime(m.sent_at)}</p>
             {sameSitePath(m.link) ? <a href={sameSitePath(m.link)!} className="mt-1 inline-block text-xs font-semibold text-accent">Open link →</a> : null}

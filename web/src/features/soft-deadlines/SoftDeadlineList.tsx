@@ -96,7 +96,7 @@ function EditRow({ item, taskDueDate, onSaved, onCancel }: { item: SoftDeadline;
   };
 
   return (
-    <div className="space-y-2 rounded-btn border border-accent bg-accent-deep/40 p-3">
+    <div className="space-y-2 border border-accent bg-accent-deep/40 p-3">
       <RetryBanner error={save.networkError} onRetry={save.retry} onCancel={save.cancel} busy={save.saving} />
       <DeadlineControls title={title} date={date} time={time} priority={priority} onTitle={setTitle} onDate={setDate} onTime={setTime} onPriority={setPriority} idPrefix="Edit" />
       {clientError || save.error ? <p className="flex items-center gap-1 text-xs font-medium text-danger" role="alert"><Icon name="alert" className="h-3 w-3" /> {clientError ?? save.error?.detail}</p> : null}
@@ -194,7 +194,7 @@ export function SoftDeadlineList({ taskId, taskDueDate, canManage }: Props) {
         </ul>
       )}
       {canManage && taskDueDate ? (
-        <div className="space-y-2 rounded-btn border border-dashed border-line-strong p-3">
+        <div className="space-y-2 border border-dashed border-line-strong p-3">
           <RetryBanner error={create.networkError} onRetry={create.retry} onCancel={create.cancel} busy={create.saving} />
           <DeadlineControls title={title} date={date} time={time} priority={priority} onTitle={setTitle} onDate={setDate} onTime={setTime} onPriority={setPriority}
             maxDate={splitLocal(taskDueDate).date} idPrefix="New" />
