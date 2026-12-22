@@ -10,7 +10,7 @@ import type { Widget as WidgetModel } from '../../shared/types';
 import { Icon } from '../../shared/ui';
 import { collidesWithAny, gridRows, moveTo, targetCell } from './model';
 
-// Mockup cards: 24px gaps, ~256px rows (3 x 72px + 2 x 24px gaps = 264px).
+// Cards: 24px gaps, ~256px rows (3 x 72px + 2 x 24px gaps = 264px).
 const ROW_HEIGHT = 72;
 const GAP = 24;
 
@@ -118,12 +118,12 @@ export function WidgetGrid({ widgets, columns, editing, onMove, onHide, onRemove
     >
       {editing && wide
         ? Array.from({ length: rows * columns }, (_, i) => (
-            <div key={`cell-${i}`} className="rounded-btn border border-dashed border-line" style={{ gridColumn: (i % columns) + 1, gridRow: Math.floor(i / columns) + 1 }} aria-hidden />
+            <div key={`cell-${i}`} className="border border-dashed border-line" style={{ gridColumn: (i % columns) + 1, gridRow: Math.floor(i / columns) + 1 }} aria-hidden />
           ))
         : null}
       {ghost && wide ? (
         <div
-          className={`pointer-events-none z-20 rounded-card border-2 ${ghostBlocked ? 'border-dashed border-danger bg-danger/10' : 'border-dashed border-ok bg-ok/10'}`}
+          className={`pointer-events-none z-20 border-2 ${ghostBlocked ? 'border-dashed border-danger bg-danger/10' : 'border-dashed border-ok bg-ok/10'}`}
           style={{ gridColumn: `${ghost.grid_x + 1} / span ${ghost.width}`, gridRow: `${ghost.grid_y + 1} / span ${ghost.height}` }}
           aria-hidden
         />
@@ -139,7 +139,7 @@ export function WidgetGrid({ widgets, columns, editing, onMove, onHide, onRemove
             {editing ? (
               <button
                 type="button"
-                className="-ml-1 cursor-grab touch-none rounded p-1 text-muted hover:bg-surface-2 active:cursor-grabbing"
+                className="-ml-1 cursor-grab touch-none p-1 text-muted hover:bg-surface-2 active:cursor-grabbing"
                 aria-label={`Move ${w.title} (drag, or use arrow keys)`}
                 onPointerDown={(e) => {
                   e.preventDefault();

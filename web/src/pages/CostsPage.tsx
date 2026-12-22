@@ -1,6 +1,6 @@
 /**
  * @author Jon Sorey - matches cost.html
- * @description The money screen for the current project, in the mockup's layout: summary cards (Bid, Budget,
+ * @description The money screen for the current project, top to bottom: summary cards (Bid, Budget,
  *   Stage costs with its Total / Subtotal label, Expenses - four separate buckets that are never added
  *   together), the stage-cost Breakdown table, the searchable / sortable / filterable expense table, and an
  *   Export button. Members get the server's 403 "Access denied" view and no figures at all. Bid and budget
@@ -19,7 +19,7 @@ import { formatMoney } from '../shared/format';
 import { AccessDenied, Alert, Badge, Card, EmptyState, Field, Icon, ModeBadge, PageHeader, ProgressBar, RetryBanner, Spinner } from '../shared/ui';
 import { toApiError, useSave } from '../shared/useSave';
 
-/** Mockup .sum-card: name + pill, 32px figure, "of $X budget", progress bar. */
+/** Summary card: name + tag, the figure, "of $X budget", progress bar. */
 function SumCard({ name, pill, value, of, pct, color, selected }: { name: string; pill?: ReactNode; value: string; of?: string; pct?: number; color?: string; selected?: boolean }) {
   return (
     <div className={`card px-6 py-5 ${selected ? 'border-accent' : ''}`}>
@@ -28,7 +28,7 @@ function SumCard({ name, pill, value, of, pct, color, selected }: { name: string
         {pill}
       </div>
       <p className="mt-2 flex flex-wrap items-baseline gap-2">
-        <span className="text-[32px] font-extrabold leading-10 tracking-[-0.02em] text-ink tabular-nums">{value}</span>
+        <span className="stat text-[26px] leading-9">{value}</span>
         {of ? <span className="text-sm text-muted">{of}</span> : null}
       </p>
       {pct !== undefined ? <div className="mt-3"><ProgressBar value={pct} color={color} /></div> : null}

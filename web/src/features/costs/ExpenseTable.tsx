@@ -162,11 +162,11 @@ export function ExpenseTable({ projectId, summary, query, onQuery, onChanged }: 
           </tfoot>
         </table>
       </div>
-      <div className="rounded-btn border border-dashed border-line-strong p-4">
+      <div className="border border-dashed border-line-strong p-4">
         <p className="label">Add expense</p>
         <RetryBanner error={add.networkError} onRetry={add.retry} onCancel={add.cancel} busy={add.saving} />
         {add.error && !Object.keys(add.fieldErrors).length ? <Alert onClose={add.reset}>{add.error.detail}</Alert> : null}
-        <div className="mt-2 grid gap-2 md:grid-cols-[9rem_9rem_1fr_9rem_8rem_auto]">
+        <div className="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-[9.5rem_9rem_1fr_9rem_8rem_auto]">
           <input type="date" className="input" value={form.expense_date} onChange={(e) => setForm({ ...form, expense_date: e.target.value })} aria-label="Date" />
           <select className="input" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value as ExpenseCategory })} aria-label="Category">
             {EXPENSE_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}

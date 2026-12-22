@@ -1,6 +1,6 @@
 /**
  * @author Tyler Gaines - matches profile.html
- * @description "Profile & settings" in the mockup's two-column card grid. Account: avatar, name, username,
+ * @description "Profile & settings" in a two-column card grid. Account: avatar, name, username,
  *   avatar link and email, with Change password and Log out. Notification preferences: task assignments,
  *   mentions, deadline reminders and project updates switches, saved as soon as they are flipped.
  *   Connections: Google Calendar, Outlook and Google Sheets connect / disconnect for one-way exports.
@@ -64,7 +64,7 @@ function SecurityCard() {
               <li>Add an account with this secret key, or open the setup link on your phone.</li>
               <li>Enter the 6-digit code it shows.</li>
             </ol>
-            <div className="rounded-btn border border-line-strong bg-field p-3 font-mono text-sm tracking-widest text-ink">{setup.secret.match(/.{1,4}/g)?.join(' ')}</div>
+            <div className="border border-line-strong bg-field p-3 font-mono text-sm tracking-widest text-ink">{setup.secret.match(/.{1,4}/g)?.join(' ')}</div>
             <a href={setup.otpauth_uri} className="text-xs font-semibold text-accent">Open in authenticator app →</a>
             <MfaCodeInput value={code} onChange={setCode} disabled={busy} />
             <button type="button" className="btn-primary" disabled={busy || code.length !== 6} onClick={() => void run(async () => { setUser(await authController.mfaEnable(code)); setSetup(null); setCode(''); setMessage({ tone: 'ok', text: 'Two-factor authentication is on.' }); })}>

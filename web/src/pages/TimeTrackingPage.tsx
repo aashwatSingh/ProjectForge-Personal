@@ -33,7 +33,7 @@ function weekDays(): string[] {
   });
 }
 
-/** "2:10" style duration used by the mockup's recent records. */
+/** "2:10" style duration used by the recent records. */
 function hm(hours: number | null): string {
   if (hours == null) return '—';
   const minutes = Math.round(hours * 60);
@@ -175,7 +175,7 @@ export function TimeTrackingPage() {
         <Card
           title="Timer"
           className="flex min-h-[440px] flex-col"
-          actions={running ? <span className="flex items-center gap-1.5 text-xs font-semibold text-ok"><span className="h-2 w-2 rounded-full bg-ok" />{running.is_paused ? 'Paused' : 'Running'}</span> : null}
+          actions={running ? <span className="flex items-center gap-1.5 text-xs font-semibold text-ok"><span className="h-2 w-2 bg-ok" />{running.is_paused ? 'Paused' : 'Running'}</span> : null}
         >
           {myTasks === null ? <Spinner /> : myTasks.length === 0 ? (
             <EmptyState icon="clock" title="No open tasks assigned to you">When a manager assigns you a task, you can time it here.</EmptyState>

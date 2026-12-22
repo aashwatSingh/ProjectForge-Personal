@@ -1,6 +1,6 @@
 /**
  * @author Jon Sorey - matches charts.html
- * @description Charts for the current project and date range in the mockup's 2 x 2 grid: completion donut,
+ * @description Charts for the current project and date range in a 2 x 2 grid: completion donut,
  *   progress over time, time spent per person, and estimated vs assigned vs actual hours, followed by the
  *   per-task efficiency table. Owners and managers see the whole team; members get an "Only your hours"
  *   report built from their own records alone. Undefined metrics show "N/A". If the report cannot be
@@ -103,9 +103,9 @@ export function PerformancePage() {
               title="Estimated vs actual hours"
               actions={
                 <span className="flex items-center gap-3">
-                  <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] bg-line-strong" />Estimated</span>
-                  <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] bg-brand" />Assigned</span>
-                  <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-[3px] bg-accent" />Actual</span>
+                  <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 bg-line-strong" />Estimated</span>
+                  <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 bg-brand" />Assigned</span>
+                  <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 bg-volt" />Actual</span>
                 </span>
               }
             >

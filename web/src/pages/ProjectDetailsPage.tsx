@@ -18,7 +18,7 @@ import { formatDateTime, fromLocalInput, toLocalInput } from '../shared/format';
 import { AccessDenied, Alert, Avatar, AvatarStack, Card, Field, Icon, Modal, ModeBadge, PageHeader, ProgressBar, RetryBanner, RoleBadge, Spinner, StatusBadge } from '../shared/ui';
 import { toApiError, useSave } from '../shared/useSave';
 
-/** Donut styled like charts.html: 208px, purple arc on a navy track, big percentage in the middle. */
+/** 208px donut: a violet arc on a hairline track with the percentage in the middle. */
 function ProgressRing({ value }: { value: number }) {
   const r = 84;
   const c = 2 * Math.PI * r;
@@ -26,10 +26,10 @@ function ProgressRing({ value }: { value: number }) {
     <div className="relative h-[208px] w-[208px] shrink-0">
       <svg viewBox="0 0 208 208" className="h-[208px] w-[208px]" role="img" aria-label={`Overall progress ${value.toFixed(2)} percent`}>
         <circle cx="104" cy="104" r={r} fill="none" stroke="rgb(var(--c-line))" strokeWidth="20" />
-        <circle cx="104" cy="104" r={r} fill="none" stroke="rgb(var(--c-accent))" strokeWidth="20" strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} transform="rotate(-90 104 104)" style={{ transition: 'stroke-dashoffset .6s' }} />
+        <circle cx="104" cy="104" r={r} fill="none" stroke="rgb(var(--c-volt))" strokeWidth="20" strokeDasharray={c} strokeDashoffset={c * (1 - value / 100)} transform="rotate(-90 104 104)" style={{ transition: 'stroke-dashoffset .6s' }} />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[40px] font-extrabold leading-[48px] tracking-[-0.02em] text-ink">{value.toFixed(2)}%</span>
+        <span className="stat text-[28px]">{value.toFixed(2)}%</span>
         <span className="text-[13px] text-muted">complete</span>
       </div>
     </div>
@@ -146,7 +146,7 @@ export function ProjectDetailsPage() {
           </>
         }
       />
-      {project.description ? <p className="-mt-4 mb-6 max-w-3xl text-[15px] text-body">{project.description}</p> : null}
+      {project.description ? <p className="editorial -mt-2 mb-8 max-w-3xl text-2xl leading-snug text-ink">{project.description}</p> : null}
       <div className="grid gap-6 lg:grid-cols-3">
         <Card title="Progress" className={`lg:col-span-2 transition ${flash ? 'ring-2 ring-ok/50' : ''}`} actions={<span className="text-xs text-muted">{progress.done_tasks}/{progress.total_tasks} tasks done · live</span>}>
           <div className="flex flex-col items-center gap-6 sm:flex-row">
@@ -190,8 +190,8 @@ export function ProjectDetailsPage() {
           { to: `/costs?project=${project.id}`, icon: manager ? 'dollar' : 'lock', title: 'Costs', text: manager ? 'Bids, budgets, expenses' : 'Owners & managers only' },
         ].map((l) => (
           <Link key={l.to} to={l.to} className="card flex items-center gap-3 p-5 transition hover:border-accent">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-deep text-accent"><Icon name={l.icon} className="h-5 w-5" /></span>
-            <span><span className="block font-semibold text-ink">{l.title}</span><span className="block text-[13px] text-muted">{l.text}</span></span>
+            <span className="flex h-11 w-11 items-center justify-center border border-volt/60 bg-accent-deep text-accent-tint"><Icon name={l.icon} className="h-5 w-5" /></span>
+            <span><span className="wide block text-sm">{l.title}</span><span className="block text-[13px] text-muted">{l.text}</span></span>
           </Link>
         ))}
       </div>

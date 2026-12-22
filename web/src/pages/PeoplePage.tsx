@@ -166,7 +166,7 @@ export function PeoplePage() {
                     <span><b className="font-bold text-ink">{m.done_task_count}</b> of {m.task_count} done</span>
                     <span>{Math.round(pct)}%</span>
                   </div>
-                  <ProgressBar value={pct} color="rgb(var(--c-accent))" />
+                  <ProgressBar value={pct} />
                 </div>
                 <div className="mt-auto flex justify-end gap-1 pt-4">
                   {canRemove ? <button type="button" className="btn-ghost btn-sm hover:text-danger" onClick={() => setRemoving(m)}><Icon name="trash" className="h-3.5 w-3.5" /> Remove</button> : null}

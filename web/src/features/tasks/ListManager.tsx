@@ -86,7 +86,7 @@ export function ListManager({ projectId, lists, tasks, canManage, activeListId, 
     <section className="mb-5" aria-label="Feature lists">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs font-bold uppercase tracking-[0.08em] text-muted">Lists</span>
-        <button type="button" onClick={() => onFilter('')} aria-pressed={activeListId === ''} className={`rounded-full border px-3 py-1 text-[13px] font-semibold ${activeListId === '' ? 'border-brand bg-brand/10 text-brand' : 'border-line text-body hover:border-line-strong'}`}>
+        <button type="button" onClick={() => onFilter('')} aria-pressed={activeListId === ''} className={`border px-3 py-1 text-[13px] font-semibold ${activeListId === '' ? 'border-brand bg-brand/10 text-brand' : 'border-line text-body hover:border-line-strong'}`}>
           All <span className="ml-1 text-muted">{tasks.length}</span>
         </button>
         {lists.map((l) =>
@@ -97,7 +97,7 @@ export function ListManager({ projectId, lists, tasks, canManage, activeListId, 
               <button type="button" className="btn-ghost btn-sm" onClick={() => { setEditing(null); setError(null); }}>Cancel</button>
             </form>
           ) : (
-            <span key={l.id} className={`inline-flex items-center rounded-full border ${activeListId === l.id ? 'border-brand bg-brand/10' : 'border-line'}`}>
+            <span key={l.id} className={`inline-flex items-center border ${activeListId === l.id ? 'border-brand bg-brand/10' : 'border-line'}`}>
               <button type="button" onClick={() => onFilter(activeListId === l.id ? '' : l.id)} aria-pressed={activeListId === l.id} className={`px-3 py-1 text-[13px] font-semibold ${activeListId === l.id ? 'text-brand' : 'text-body hover:text-ink'}`}>
                 {l.name} <span className="ml-1 text-muted">{counts.get(l.id) ?? 0}</span>
               </button>
@@ -110,7 +110,7 @@ export function ListManager({ projectId, lists, tasks, canManage, activeListId, 
             </span>
           ),
         )}
-        {(counts.get(null) ?? 0) > 0 ? <span className="rounded-full border border-dashed border-line px-3 py-1 text-[13px] text-muted">No list <span className="ml-1">{counts.get(null)}</span></span> : null}
+        {(counts.get(null) ?? 0) > 0 ? <span className="border border-dashed border-line px-3 py-1 text-[13px] text-muted">No list <span className="ml-1">{counts.get(null)}</span></span> : null}
         {canManage ? (
           adding ? (
             <form className="flex items-center gap-1" onSubmit={(e) => { e.preventDefault(); void create(); }}>

@@ -71,7 +71,7 @@ export function SignUpPage() {
             <input id="su-password" className={AUTH_INPUT} placeholder="Create a password" type="password" autoComplete="new-password" value={form.password} onBlur={touch('password')} onChange={(e) => set('password')(e.target.value)} />
           </Field>
           <div className="mt-3" aria-live="polite">
-            <div className="flex gap-1" aria-hidden>{[1, 2, 3, 4, 5].map((i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= strength ? meter : 'bg-line'}`} />)}</div>
+            <div className="flex gap-1" aria-hidden>{[1, 2, 3, 4, 5].map((i) => <span key={i} className={`h-1.5 flex-1 ${i <= strength ? meter : 'bg-line'}`} />)}</div>
             <ul className="mt-2 grid grid-cols-2 gap-1 text-xs">
               {rules.map((r) => (
                 <li key={r.id} className={`flex items-center gap-1.5 ${r.met ? 'text-ok' : 'text-muted'}`}>

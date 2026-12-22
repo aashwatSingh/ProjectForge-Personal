@@ -97,7 +97,7 @@ export function TaskTimerWidget({ taskId, taskTitle, projectName, canTrack, vari
     return (
       <div className="text-center">
         {error ? <div className="mb-3 text-left"><Alert onClose={() => setError(null)}>{error}</Alert></div> : null}
-        <p className="font-extrabold tabular-nums tracking-[0.02em] text-ink text-[52px] leading-[60px]" aria-live="polite" aria-label="Elapsed time">{formatDuration(elapsed)}</p>
+        <p className="font-mono text-[44px] font-medium tabular-nums leading-[60px] tracking-tight text-ink" aria-live="polite" aria-label="Elapsed time">{formatDuration(elapsed)}</p>
         <p className="mt-3 text-[15px] font-semibold leading-[22px] text-ink">{taskTitle}</p>
         <p className="text-sm text-muted">{projectName}{!onThisTask && active ? ` · ${status}` : ''}</p>
         <div className="mt-10 flex justify-center gap-3">{buttons}</div>
@@ -108,9 +108,9 @@ export function TaskTimerWidget({ taskId, taskTitle, projectName, canTrack, vari
   return (
     <div className="space-y-3">
       {error ? <Alert onClose={() => setError(null)}>{error}</Alert> : null}
-      <div className="flex items-center justify-between gap-4 rounded-btn border border-line bg-surface-2 px-4 py-3">
+      <div className="flex items-center justify-between gap-4 border border-line bg-surface-2 px-4 py-3">
         <div>
-          <p className="font-mono text-3xl font-bold tabular-nums text-ink" aria-live="polite" aria-label="Elapsed time">{formatDuration(elapsed)}</p>
+          <p className="font-mono text-2xl font-medium tabular-nums text-ink" aria-live="polite" aria-label="Elapsed time">{formatDuration(elapsed)}</p>
           <p className="text-xs text-muted">{status}{!onThisTask && !active && taskTitle ? ` · ${taskTitle}` : ''}</p>
         </div>
         <div className="flex gap-2">{buttons}</div>

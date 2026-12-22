@@ -116,7 +116,7 @@ export function DashboardPage() {
                 {addOpen ? (
                   <div className="card absolute right-0 z-40 mt-2 w-72 p-2 shadow-pop">
                     {addable.length === 0 ? <p className="p-2 text-sm text-muted">Every widget is already on your dashboard.</p> : addable.map((t) => (
-                      <button key={t.widget_type} type="button" className="block w-full rounded-btn px-3 py-2 text-left hover:bg-surface-2"
+                      <button key={t.widget_type} type="button" className="block w-full px-3 py-2 text-left hover:bg-surface-2"
                         onClick={() => { setAddOpen(false); void apply(() => dashboardController.add(t.widget_type), `${t.title} added`); }}>
                         <span className="block text-sm font-semibold text-ink">{t.title}</span>
                         <span className="block text-xs text-muted">{t.description}</span>

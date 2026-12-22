@@ -2,7 +2,7 @@
  * @author Saaqib Shaik (calendar & export), Preethi Seereddy (soft deadlines on the calendar) - matches
  *   calendar.html (Month) and calendar-week.html (Week)
  * @description Month and Week views of every deadline across the user's projects: task due dates (blue),
- *   soft deadlines (purple) and project deadlines (gold), each chip also carrying an icon so the kind never
+ *   soft deadlines (violet) and project deadlines (amber), each chip also carrying an icon so the kind never
  *   depends on color. Month view is a Sunday-first grid with today circled; Week view places items at their
  *   time of day. "Connect Google", "Outlook" and "Export iCal" open the one-way export dialog for the
  *   selected project (Google / Outlook ask for consent first).
@@ -22,10 +22,10 @@ import { toApiError } from '../shared/useSave';
 type View = 'month' | 'week';
 const KIND_ICON: Record<CalendarEvent['kind'], string> = { project_deadline: 'flag', task_due: 'check', soft_deadline: 'target' };
 const KIND_LABEL: Record<CalendarEvent['kind'], string> = { project_deadline: 'Project deadline', task_due: 'Task due', soft_deadline: 'Soft deadline' };
-/** Mockup chips: .chip-i (blue), .chip-p (purple), .chip-g (gold). */
+/** Chip colors: tasks inverted, soft deadlines violet, project deadlines amber. */
 const KIND_CHIP: Record<CalendarEvent['kind'], string> = {
   task_due: 'bg-brand/15 text-brand border-brand',
-  soft_deadline: 'bg-accent-deep text-accent-tint border-accent',
+  soft_deadline: 'bg-accent-deep text-accent-tint border-volt',
   project_deadline: 'bg-warn/15 text-warn border-warn',
 };
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -56,7 +56,7 @@ function chipLink(event: CalendarEvent): string {
 function Chip({ event }: { event: CalendarEvent }) {
   return (
     <Link to={chipLink(event)} title={`${KIND_LABEL[event.kind]} · ${event.title} · ${event.project_name} · ${formatTime(event.starts_at)}`}
-      className={`mt-1.5 flex items-center gap-1 overflow-hidden whitespace-nowrap rounded-md border-l-[3px] px-2 py-[3px] text-xs font-semibold leading-4 ${KIND_CHIP[event.kind]} ${event.is_completed ? 'opacity-50 line-through' : ''}`}>
+      className={`mt-1.5 flex items-center gap-1 overflow-hidden whitespace-nowrap border-l-[3px] px-2 py-[3px] text-xs font-semibold leading-4 ${KIND_CHIP[event.kind]} ${event.is_completed ? 'opacity-50 line-through' : ''}`}>
       <Icon name={KIND_ICON[event.kind]} className="h-3 w-3" />
       <span className="truncate">{event.title}</span>
     </Link>
@@ -134,13 +134,13 @@ export function CalendarPage() {
       </div>
       <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted">
         {(Object.keys(KIND_LABEL) as CalendarEvent['kind'][]).map((k) => (
-          <span key={k} className="flex items-center gap-1.5"><span className={`h-3 w-3 rounded-sm border-l-[3px] ${KIND_CHIP[k]}`} /><Icon name={KIND_ICON[k]} className="h-3 w-3" /> {KIND_LABEL[k]}</span>
+          <span key={k} className="flex items-center gap-1.5"><span className={`h-3 w-3 border-l-[3px] ${KIND_CHIP[k]}`} /><Icon name={KIND_ICON[k]} className="h-3 w-3" /> {KIND_LABEL[k]}</span>
         ))}
       </div>
       {error ? <div className="mt-5"><Alert>{error}</Alert></div> : events === null ? <Spinner /> : view === 'month' ? (
         <div className="card mt-5 overflow-hidden">
           <div className="grid h-10 grid-cols-7 border-b border-line bg-surface-2">
-            {WEEKDAYS.map((d) => <div key={d} className="flex items-center justify-center border-r border-line text-xs font-bold uppercase tracking-[0.06em] text-muted last:border-r-0">{d}</div>)}
+            {WEEKDAYS.map((d) => <div key={d} className="flex items-center justify-center border-r border-line mono-label text-muted last:border-r-0">{d}</div>)}
           </div>
           <div className="grid grid-cols-7 [&>div:nth-child(7n)]:border-r-0">
             {range.days.map((day) => {
@@ -149,7 +149,7 @@ export function CalendarPage() {
               const isToday = sameDay(day, today);
               return (
                 <div key={day.toISOString()} className={`min-h-[118px] min-w-0 border-b border-r border-line p-2 ${inMonth ? '' : 'bg-surface-2'}`}>
-                  <span className={`block h-6 w-6 text-center text-[13px] font-semibold leading-6 ${isToday ? 'rounded-full bg-accent font-bold text-canvas' : inMonth ? 'text-body' : 'text-muted'}`}>{day.getDate()}</span>
+                  <span className={`block h-6 w-6 text-center text-[13px] font-semibold leading-6 ${isToday ? 'bg-accent font-bold text-brand-ink' : inMonth ? 'text-body' : 'text-muted'}`}>{day.getDate()}</span>
                   {items.slice(0, 3).map((e) => <Chip key={e.id} event={e} />)}
                   {items.length > 3 ? <button type="button" className="mt-1 text-[11px] font-semibold text-accent" onClick={() => { setCursor(day); setView('week'); }}>+{items.length - 3} more</button> : null}
                 </div>
@@ -162,8 +162,8 @@ export function CalendarPage() {
           <div className="grid h-16 grid-cols-7 border-b border-line bg-surface-2">
             {range.days.map((day) => (
               <div key={day.toISOString()} className="flex flex-col items-center justify-center gap-0.5 border-r border-line last:border-r-0">
-                <span className="text-xs font-bold uppercase tracking-[0.06em] text-muted">{WEEKDAYS[day.getDay()]}</span>
-                <span className={`h-7 w-7 text-center text-[17px] font-bold leading-7 ${sameDay(day, today) ? 'rounded-full bg-accent text-canvas' : 'text-ink'}`}>{day.getDate()}</span>
+                <span className="mono-label text-muted">{WEEKDAYS[day.getDay()]}</span>
+                <span className={`h-7 w-7 text-center text-[17px] font-bold leading-7 ${sameDay(day, today) ? 'bg-accent text-brand-ink' : 'text-ink'}`}>{day.getDate()}</span>
               </div>
             ))}
           </div>
@@ -180,7 +180,7 @@ export function CalendarPage() {
                     lastBottom = top + 52;
                     return (
                       <Link key={e.id} to={chipLink(e)} style={{ top }} title={`${KIND_LABEL[e.kind]} · ${e.project_name}`}
-                        className={`absolute left-2 right-2 overflow-hidden rounded-lg border-l-[3px] px-2.5 py-2 ${KIND_CHIP[e.kind]} ${e.is_completed ? 'opacity-50' : ''}`}>
+                        className={`absolute left-2 right-2 overflow-hidden border-l-[3px] px-2.5 py-2 ${KIND_CHIP[e.kind]} ${e.is_completed ? 'opacity-50' : ''}`}>
                         <span className="flex items-center gap-1 truncate text-[13px] font-bold leading-[18px]"><Icon name={KIND_ICON[e.kind]} className="h-3 w-3" />{e.title}</span>
                         <span className="block truncate text-xs leading-4">{formatTime(e.starts_at)} · {e.project_name}</span>
                       </Link>

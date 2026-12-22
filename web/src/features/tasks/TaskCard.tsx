@@ -36,7 +36,7 @@ export function TaskCard({ task, list, draggable, selected, onSelect, onOpen, on
       onDoubleClick={() => onOpen?.(task)}
       onKeyDown={(e) => { if (e.key === 'Enter') onOpen?.(task); if (e.key === ' ') { e.preventDefault(); onSelect?.(task); } }}
       tabIndex={0}
-      className={`rounded-btn border bg-surface px-3.5 py-3 text-left transition ${selected ? 'border-accent' : 'border-line hover:border-line-strong'} ${draggable ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
+      className={`border bg-surface px-3.5 py-3 text-left transition ${selected ? 'border-accent' : 'border-line hover:border-line-strong'} ${draggable ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
       aria-label={task.title}
       aria-current={selected ? 'true' : undefined}
       data-task-id={task.id}
@@ -51,7 +51,7 @@ export function TaskCard({ task, list, draggable, selected, onSelect, onOpen, on
               aria-label={done ? `Reopen ${task.title}` : `Mark ${task.title} as done`}
               onClick={(e) => { e.stopPropagation(); onToggleDone(task); }}
               onDoubleClick={(e) => e.stopPropagation()}
-              className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border transition ${done ? 'border-ok bg-ok text-canvas' : 'border-line-strong text-transparent hover:border-ok hover:text-ok'}`}
+              className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center border transition ${done ? 'border-ok bg-ok text-canvas' : 'border-line-strong text-transparent hover:border-ok hover:text-ok'}`}
             >
               <Icon name="check" className="h-3 w-3" />
             </button>
