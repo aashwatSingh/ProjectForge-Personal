@@ -81,6 +81,13 @@ begin
       raise exception 'An invitation cannot be changed, only answered' using errcode = '42501';
     end if;
     if old.status <> 'pending' then
+      -- Deleting the sender's account sets invited_by to null ("on delete set null"). That is not a new answer, so
+      -- it may pass, but only once the sender is really gone: nobody can blank out a sender who still exists.
+      if new.invited_by is null and old.invited_by is not null and new.status = old.status
+         and new.responded_at is not distinct from old.responded_at
+         and not exists (select 1 from public.user_profiles where id = old.invited_by) then
+        return new;
+      end if;
       raise exception 'This invitation has already been answered' using errcode = '23514';
     end if;
   end if;

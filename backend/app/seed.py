@@ -8,7 +8,8 @@
     seed_test_accounts() adds four documented sign-ins for manual testing (owner@, manager@, member@ and
     outsider@projectforge.dev, all with 2FA and the demo password) with a populated project ("Forge
     Launch Plan") and an empty one ("Empty Sandbox"); it can be run any number of times and only adds
-    what is missing.
+    what is missing. seed_on_start() is what the server runs: both of the above, but only in demo mode and
+    only while the database has no users, because the demo password is published in the README.
 @traces: UC-01..UC-22 (demo data), SE-FR-01..SE-FR-30
 """
 
@@ -21,7 +22,7 @@ from decimal import Decimal
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.core.database import utcnow
 from app.core.security import generate_mfa_secret, hash_password
 from app.models.entities import (
@@ -356,8 +357,16 @@ EMPTY_PROJECT = "Empty Sandbox"
 
 
 def seed_test_accounts(db: Session) -> dict[str, int]:
-    """Adds the four test accounts and their two projects when they are missing. Safe to run repeatedly."""
+    """Adds the four test accounts and their two projects when they are missing. Safe to run repeatedly.
+
+    Raises ValueError, before adding anything, when someone else already uses one of the four usernames.
+    """
     settings = get_settings()
+    wanted = {username: email for username, email, _display, _purpose in TEST_ACCOUNTS}
+    holders = db.execute(select(UserProfile.username, UserProfile.email).where(func.lower(UserProfile.username).in_(list(wanted)))).all()
+    taken = sorted(name for name, email in holders if email.lower() != wanted[name.lower()])
+    if taken:
+        raise ValueError(f"Test accounts not added: these usernames already belong to someone else: {', '.join(taken)}")
     now = utcnow()
     added = {"users": 0, "projects": 0}
     password_hash = hash_password(settings.demo_password)
@@ -532,3 +541,15 @@ def seed_test_accounts(db: Session) -> dict[str, int]:
     if added["users"] or added["projects"]:
         logger.info("Seeded test accounts: %d new user(s), %d new project(s).", added["users"], added["projects"])
     return added
+
+
+def seed_on_start(db: Session, settings: Settings) -> bool:
+    """Demo data for a brand-new demo database; True when it was added.
+
+    Never outside demo mode, and never into a database that already has users: these accounts share a password
+    that is published in the README. `python seed.py` adds missing test accounts on request.
+    """
+    if not (settings.demo_mode and settings.seed_demo_data) or not seed_demo_data(db):
+        return False
+    seed_test_accounts(db)
+    return True

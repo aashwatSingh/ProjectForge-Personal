@@ -18,7 +18,9 @@ import zipfile
 
 import pytest
 from openpyxl import load_workbook
-from sqlalchemy import func, select
+from sqlalchemy import create_engine, func, select
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
 
 from tests.test_all_requirements import (  # noqa: F401  (client and _reset_limits are pytest fixtures)
     DEMO_PASSWORD,
@@ -35,7 +37,8 @@ from tests.test_all_requirements import (  # noqa: F401  (client and _reset_limi
 
 import app.routers.auth as auth_module
 import app.routers.collaboration as collab_module
-from app.core.database import SessionLocal, utcnow
+from app.core.config import get_settings
+from app.core.database import Base, SessionLocal, utcnow
 from app.core.security import auth_rate_limiter
 from app.models.entities import Invitation, Notification, ProjectMember, UserProfile
 from app.routers.collaboration import run_deadline_reminders
@@ -469,6 +472,59 @@ def test_seed_is_repeatable_and_adds_only_what_is_missing():
         assert seed_test_accounts(db) == {"users": 1, "projects": 0}
         assert db.execute(select(UserProfile.id).where(UserProfile.email == "outsider@projectforge.dev")).first() is not None
     _account_tokens.pop("outsider@projectforge.dev", None)
+
+
+@pytest.fixture()
+def empty_db():
+    """A private, empty in-memory database, for what must hold before (or without) the shared demo data."""
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    with Session(engine, autoflush=False, expire_on_commit=False) as db:
+        yield db
+    engine.dispose()
+
+
+def add_real_user(db, username: str = "realperson") -> None:
+    db.add(UserProfile(username=username, email=f"{username}@company.example", display_name="Real Person", password_hash="x"))
+    db.commit()
+
+
+def usernames(db) -> set[str]:
+    return set(db.execute(select(UserProfile.username)).scalars())
+
+
+def test_uc22_reminder_job_with_nothing_due_creates_nothing_instead_of_failing_se_fr29(empty_db):
+    """With nobody to remind, the job used to build `id IN ('')`, so the button said "Not found" and the timer logged an error."""
+    add_real_user(empty_db)
+    assert run_deadline_reminders(empty_db) == (0, [])
+
+
+def test_startup_seeds_the_demo_accounts_once_and_only_in_demo_mode_se_nfr02(empty_db):
+    from app.seed import seed_on_start
+
+    demo = dataclasses.replace(get_settings(), demo_mode=True, seed_demo_data=True)
+    # A real deployment never gets accounts whose password is published in the README, even while it is empty.
+    assert seed_on_start(empty_db, dataclasses.replace(demo, demo_mode=False)) is False
+    assert seed_on_start(empty_db, dataclasses.replace(demo, seed_demo_data=False)) is False
+    assert usernames(empty_db) == set()
+    # A new demo database gets the team and the four test accounts; the next start adds nothing.
+    assert seed_on_start(empty_db, demo) is True
+    seeded = usernames(empty_db)
+    assert {"jon", "owner", "manager", "member", "outsider"} <= seeded
+    assert seed_on_start(empty_db, demo) is False and usernames(empty_db) == seeded
+
+
+def test_startup_leaves_a_database_with_real_users_alone_se_nfr02(empty_db):
+    """A real user called "owner" used to stop the server from starting (duplicate username)."""
+    from app.seed import seed_on_start, seed_test_accounts
+
+    add_real_user(empty_db, "owner")
+    assert seed_on_start(empty_db, dataclasses.replace(get_settings(), demo_mode=True, seed_demo_data=True)) is False
+    assert usernames(empty_db) == {"owner"}
+    # `python seed.py` is explicit, so it says what is in the way, and adds nothing.
+    with pytest.raises(ValueError, match="owner"):
+        seed_test_accounts(empty_db)
+    assert usernames(empty_db) == {"owner"}
 
 
 # ---------------------------------------------------------------------------

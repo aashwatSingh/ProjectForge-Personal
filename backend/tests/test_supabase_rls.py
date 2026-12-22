@@ -380,3 +380,30 @@ def test_uc19_invitation_rules_hold_in_the_database_without_the_api(db_url):
         assert scalar(conn, "select count(*) from project_invitations") == 1
     with as_user(db_url, None) as nobody:
         assert scalar(nobody, "select count(*) from project_invitations") == 0
+
+
+def test_uc19_deleting_an_account_keeps_the_invitations_it_sent(db_url):
+    """Deleting a user sets invited_by to null on what they sent; the "answered once" rule used to block that."""
+    with as_server(db_url) as conn:
+        sender = scalar(
+            conn,
+            "insert into user_profiles (username, email, password_hash, display_name) values ('leaver', 'leaver@example.com', 'x', 'Leaver') returning id",
+        )
+        conn.execute("insert into project_members (project_id, user_id, role) values (%s, %s, 'manager')", (SEMESTER, sender))
+        for invitee in (SAAQIB, MYORAM):
+            conn.execute("insert into project_invitations (project_id, invitee_id, invited_by) values (%s, %s, %s)", (SEMESTER, invitee, sender))
+        conn.execute("update project_invitations set status = 'declined', responded_at = now() where invitee_id = %s", (SAAQIB,))
+        # While the sender exists, nobody can blank them out of an answered invitation.
+        blank = "update project_invitations set invited_by = null where invitee_id = %s"
+        refused(conn, blank, (SAAQIB,), "already been answered")
+        conn.execute("set role authenticated")
+        conn.execute("select set_config('request.jwt.claim.sub', %s, false)", (SAAQIB,))
+        refused(conn, blank, (SAAQIB,), "already been answered")
+        conn.execute("reset role")
+        conn.execute("select set_config('request.jwt.claim.sub', '', false)")
+
+        assert conn.execute("delete from user_profiles where id = %s", (sender,)).rowcount == 1
+        left = conn.execute("select invitee_id::text, status, invited_by from project_invitations where project_id = %s", (SEMESTER,)).fetchall()
+        assert sorted(left) == [(SAAQIB, "declined", None), (MYORAM, "pending", None)]
+        # The history is still fixed afterwards.
+        refused(conn, "update project_invitations set status = 'accepted' where invitee_id = %s", (SAAQIB,), "already been answered")

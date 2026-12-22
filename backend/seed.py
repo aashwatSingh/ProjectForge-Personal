@@ -36,7 +36,11 @@ def main(argv: list[str] | None = None) -> int:
     create_all()
     with SessionLocal() as db:
         demo_added = seed_demo_data(db)
-        added = seed_test_accounts(db)
+        try:
+            added = seed_test_accounts(db)
+        except ValueError as problem:
+            print(problem, file=sys.stderr)
+            return 1
     print(f"Demo team: {'seeded' if demo_added else 'already present'}. "
           f"Test accounts: {added['users']} new user(s), {added['projects']} new project(s).")
     print()

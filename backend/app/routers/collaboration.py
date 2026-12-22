@@ -347,8 +347,10 @@ def run_deadline_reminders(db: Session) -> tuple[int, list[Notification]]:
         .where(Task.assignee_id.is_not(None), SoftDeadline.is_completed.is_(False), SoftDeadline.due_at > now, SoftDeadline.due_at <= horizon)
     )
     user_ids = set(db.execute(task_users).scalars()) | set(db.execute(soft_users).scalars())
+    if not user_ids:
+        return 0, []
     created: list[Notification] = []
-    users = db.execute(select(UserProfile).where(UserProfile.id.in_(list(user_ids) or [""]))).scalars().all()
+    users = db.execute(select(UserProfile).where(UserProfile.id.in_(list(user_ids)))).scalars().all()
     for person in users:
         created.extend(ensure_deadline_reminders(db, person))
     return len(users), created

@@ -2,12 +2,14 @@
  * @author Aashwat Singh
  * @description Plain-language summary of one run of the deadline-reminder job, shown after "Run deadline
  *   reminders" on the Notifications page: how many people were checked, how many new reminders were
- *   created and how many of those are for the signed-in person. Running it again says nothing is new.
+ *   created and how many of those are for the signed-in person. Running it again says nothing is new, and
+ *   with nothing due it says so.
  * @traces SE-FR-29, UC-22
  */
 import type { ReminderRunResult } from '../../shared/types';
 
 export function reminderSummary(result: ReminderRunResult): string {
+  if (result.users_checked === 0) return 'Nothing is due in the next 24 hours, so there is nobody to remind.';
   const people = `${result.users_checked} ${result.users_checked === 1 ? 'person' : 'people'}`;
   if (result.reminders_created === 0) return `Reminder job ran for ${people}: nothing new, every reminder already exists.`;
   const n = result.reminders_created;

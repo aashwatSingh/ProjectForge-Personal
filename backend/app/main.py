@@ -81,12 +81,11 @@ async def _reminder_loop(interval_seconds: int) -> None:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     create_all()
-    if settings.seed_demo_data:
-        from app.seed import seed_demo_data, seed_test_accounts
+    if settings.demo_mode and settings.seed_demo_data:
+        from app.seed import seed_on_start
 
         with SessionLocal() as db:
-            seed_demo_data(db)
-            seed_test_accounts(db)
+            seed_on_start(db, settings)
     hub.bind_loop(asyncio.get_running_loop())
     reminder_task = None
     if settings.reminder_interval_seconds > 0:

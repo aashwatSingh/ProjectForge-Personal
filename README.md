@@ -31,7 +31,7 @@ python seed.py --reset   # SQLite demo DB only: drops every table, recreates and
 python seed.py           # adds only what is missing; safe to repeat, also works on PostgreSQL
 ```
 
-Both commands print the account table below, the shared password and the 2FA code. On Windows use `.venv\Scripts\python.exe seed.py --reset`. The backend also seeds these accounts on first start, so the commands are only needed to get back to a known state (for example after accepting the demo invitation).
+Both commands print the account table below, the shared password and the 2FA code. On Windows use `.venv\Scripts\python.exe seed.py --reset`. In demo mode the backend also seeds these accounts on first start, while the database has no users. Outside demo mode it never does, because the password is public. So the commands are only needed to get back to a known state (for example after accepting the demo invitation).
 
 ### Demo accounts
 
@@ -76,16 +76,16 @@ When demo mode is on, the sidebar footer has a **Quick Demo Role Switcher** (Jon
 Copy `backend/.env.example` to `backend/.env`. With nothing set you get SQLite in demo mode. For Supabase:
 
 1. In the Supabase SQL editor, run the files in `supabase/migrations/` in order: `0001_initial_schema.sql` (tables, indexes, the soft-deadline trigger, RLS), `0002_security_hardening.sql`, then `0003_project_invitations.sql` (pending invitations and their RLS; safe to run twice). You can then optionally run `supabase/seed.sql`.
-2. Set `DATABASE_URL` to the Supabase connection string, then set `JWT_SECRET` (32+ characters), `DEMO_MODE=false` and `ENVIRONMENT=production` for a real deployment. With demo mode off, `FORCE_HTTPS` defaults to on: plain-HTTP requests are redirected to HTTPS and every response carries HSTS (SE-NFR-06). Behind a TLS-terminating proxy, start uvicorn with `--proxy-headers`.
+2. Set `DATABASE_URL` to the Supabase connection string, then set `JWT_SECRET` (32+ characters), `DEMO_MODE=false` and `ENVIRONMENT=production` for a real deployment. With demo mode off, no demo accounts are created and `FORCE_HTTPS` defaults to on: plain-HTTP requests are redirected to HTTPS and every response carries HSTS (SE-NFR-06). Behind a TLS-terminating proxy, start uvicorn with `--proxy-headers`.
 
 If Postgres is unreachable and `DB_FALLBACK_TO_SQLITE=true`, the backend logs a warning and falls back to SQLite.
 
 ## Tests
 
 ```bash
-cd backend && python -m pytest                     # 46 passed on SQLite; the 10 RLS tests are skipped without a PostgreSQL URL
-TEST_DATABASE_URL=postgresql://user@host/db SUPABASE_TEST_DB_URL=postgresql://user@host/postgres python -m pytest   # 56 passed on PostgreSQL 16, none skipped
-cd web && npm test                                 # 58 Vitest unit tests
+cd backend && python -m pytest                     # 52 passed on SQLite; the 11 RLS tests are skipped without a PostgreSQL URL
+TEST_DATABASE_URL=postgresql://user@host/db SUPABASE_TEST_DB_URL=postgresql://user@host/postgres python -m pytest   # 63 passed on PostgreSQL 16, none skipped
+cd web && npm test                                 # 59 Vitest unit tests
 cd web && npm run build                            # type-check + production build
 ```
 
